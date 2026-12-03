@@ -243,6 +243,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
       <div class="info-box"><i class="ti ti-table-plus" style="font-size:14px;vertical-align:-2px"></i> New jobs are added to the Job Cost Sheet automatically — name goes to Column B, start date to Column M.</div>
       <div class="field"><label>Customer / Job name</label><input id="nj-name" placeholder="Full name or company" autocomplete="off"></div>
       <div class="grid2">
+        <div class="field" style="margin-bottom:0"><label>Phone</label><input id="nj-phone" type="tel" placeholder="208-555-1234" autocomplete="off"></div>
+        <div class="field" style="margin-bottom:0"><label>Email</label><input id="nj-email" type="email" placeholder="name@email.com" autocomplete="off"></div>
+      </div>
+      <div class="field" style="margin-top:14px"><label>Property Address</label><input id="nj-address" placeholder="Property address" autocomplete="off"></div>
+      <div class="grid2">
         <div class="field" style="margin-bottom:0"><label>Start date</label><input id="nj-date" type="date"></div>
         <div class="field" style="margin-bottom:0"><label>Job type</label>
           <select id="nj-type"><option value="water">Water Damage</option><option value="fire">Fire Damage</option><option value="mold">Mold Remediation</option><option value="storm">Storm Damage</option><option value="other">Other</option></select>
@@ -252,7 +257,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         <div class="field" style="margin-bottom:0"><label>Assign crew</label><select id="nj-crew"></select></div>
         <div class="field" style="margin-bottom:0"><label>Insurance #</label><input id="nj-ins" placeholder="Optional" autocomplete="off"></div>
       </div>
-      <div class="field" style="margin-top:14px"><label>Initial Notes</label><textarea id="nj-notes" placeholder="Initial damage notes…"></textarea></div>
+      <div class="grid2" style="margin-top:14px">
+        <div class="field" style="margin-bottom:0"><label>Agent</label><input id="nj-agent" placeholder="Agent name" autocomplete="off"></div>
+        <div class="field" style="margin-bottom:0"><label>Adjuster</label><input id="nj-adjuster" placeholder="Adjuster name" autocomplete="off"></div>
+      </div>
+      <div class="field" style="margin-top:14px"><label>Claim #</label><input id="nj-claim" placeholder="e.g. CLM-123456" autocomplete="off"></div>
+      <div class="field"><label>Initial Notes</label><textarea id="nj-notes" placeholder="Initial damage notes…"></textarea></div>
     </div>
     <div class="modal-footer">
       <button class="btn" onclick="closeModal('new-modal')">Cancel</button>
@@ -483,10 +493,10 @@ async function refreshData(){
       localJobs=(data.LocalJobs||[]).map(r=>({id:parseInt(r[0]),name:r[1]||'',type:r[2]||'other',crew:r[3]||'',q:r[4]||'',start:r[5]||'',closed:r[6]==='TRUE'||r[6]===true||r[6]==='true',closeDate:r[7]||'',ins:r[8]||'',fromSheet:false})).filter(j=>j.name);
       nextId=localJobs.length>0?Math.max(...localJobs.map(j=>j.id))+1:10000;
       // Job meta (type/crew/insurance for sheet jobs — syncs across devices)
-      jobMeta={};(data.JobMeta||[]).forEach(r=>{if(r[0])jobMeta[r[0]]={type:r[1]||'',crew:r[2]||'',ins:r[3]||'',priority:r[4]||''};});
+      jobMeta={};(data.JobMeta||[]).forEach(r=>{if(r[0])jobMeta[r[0]]={type:r[1]||'',crew:r[2]||'',ins:r[3]||'',priority:r[4]||'',asbestos:(r[5]===true||(r[5]||'').toString().trim().toUpperCase()==='TRUE')};});
       // Photo folder links keyed by job name (synced from Drive)
       jobFolders={};(data.Folders||[]).forEach(r=>{if(r[0])jobFolders[r[0].toString().trim()]=r[1]||'';});
-      sheetJobs.forEach(j=>{const m=jobMeta[j.id];if(!m)return;if(m.type&&!jobTypes[j.id])j.type=m.type;if(m.crew)j.crew=m.crew;if(m.ins)j.ins=m.ins;if(m.priority)j.priority=m.priority;});
+      sheetJobs.forEach(j=>{const m=jobMeta[j.id];if(!m)return;if(m.type&&!jobTypes[j.id])j.type=m.type;if(m.crew)j.crew=m.crew;if(m.ins)j.ins=m.ins;if(m.priority)j.priority=m.priority;if(m.asbestos)j.asbestos=true;});
       // Scheduled items
       schedItems=(data.Schedule||[]).map(r=>({id:parseInt(r[0])||Date.now(),date:r[1]||'',time:r[2]||'',title:r[3]||'',jobName:r[4]||'',notes:r[5]||''})).filter(e=>e.date&&e.title);
       evNextId=schedItems.length>0?Math.max(...schedItems.map(e=>e.id))+1:1;
@@ -547,7 +557,7 @@ async function saveAll(){
     const ljData=[['id','name','type','crew','quarter','start','closed','closeDate','ins'],...localJobs.map(j=>[j.id,j.name,j.type,j.crew,j.q,j.start,j.closed,j.closeDate,j.ins])];
     await apiPost('LocalJobs',ljData);
     // Job meta
-    const metaData=[['jobId','type','crew','ins','priority'],...Object.entries(jobMeta).map(([k,v])=>[k,v.type||'',v.crew||'',v.ins||'',v.priority||''])];
+    const metaData=[['jobId','type','crew','ins','priority','asbestos'],...Object.entries(jobMeta).map(([k,v])=>[k,v.type||'',v.crew||'',v.ins||'',v.priority||'',v.asbestos?'TRUE':''])];
     await apiPost('JobMeta',metaData);
     // Scheduled items
     const schedData=[['id','date','time','title','jobName','notes'],...schedItems.map(e=>[e.id,e.date,e.time,e.title,e.jobName,e.notes])];
@@ -576,6 +586,8 @@ function getAllJobs(){
 }
 function jobPriority(j){return (jobMeta[j.id]&&jobMeta[j.id].priority)||j.priority||'';}
 function isUrgent(j){return jobPriority(j)==='urgent';}
+function isAsbestos(j){return !!((jobMeta[j.id]&&jobMeta[j.id].asbestos)||j.asbestos);}
+function escapeHtml(s){return (s||'').toString().replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 // Sub work (carpet, countertops, tile, etc.) on OPEN jobs that still has no date — the scheduling bottlenecks
 function needsScheduling(){
   const out=[];
@@ -650,9 +662,10 @@ function renderJobs(){
       <div class="jrow">
         <div class="jicon ${typeCls[j.type]}"><i class="ti ${typeIcon[j.type]}"></i></div>
         <div class="jinfo">
-          <div class="jname">${urg&&!j.closed?'<i class="ti ti-flag-3" style="color:var(--red);font-size:13px;vertical-align:-1px;margin-right:3px"></i>':''}${j.name}</div>
+          <div class="jname">${urg&&!j.closed?'<i class="ti ti-flag-3" style="color:var(--red);font-size:13px;vertical-align:-1px;margin-right:3px"></i>':''}${isAsbestos(j)?'<i class="ti ti-biohazard" style="color:var(--amber);font-size:14px;vertical-align:-2px;margin-right:3px" title="Asbestos"></i>':''}${j.name}</div>
           <div class="jmeta">
             ${urg&&!j.closed?'<span style="background:var(--red-bg);color:var(--red);padding:1px 7px;border-radius:4px;font-size:10px;font-weight:700">URGENT</span>':''}
+            ${isAsbestos(j)?'<span style="background:var(--amber-bg);color:var(--amber);padding:1px 7px;border-radius:4px;font-size:10px;font-weight:700"><i class="ti ti-biohazard" style="font-size:10px;vertical-align:-1px"></i> ASBESTOS</span>':''}
             ${j.start?`<span><i class="ti ti-calendar" style="font-size:11px;vertical-align:-1px"></i> ${fmtDate(j.start)}</span>`:'<span style="color:var(--text3)">No start date</span>'}
             ${j.q?`<span style="background:var(--bg2);padding:1px 6px;border-radius:4px;font-size:10px">${j.q}</span>`:''}
             ${cc>0?`<span style="background:var(--bg2);padding:1px 6px;border-radius:4px;font-size:10px"><i class="ti ti-check" style="font-size:10px"></i> ${dc}/${cc}</span>`:''}
@@ -673,7 +686,7 @@ function setFilter(f,btn){currentFilter=f;document.querySelectorAll('.filter-btn
 function openJobSheet(id){
   activeJob=getAllJobs().find(j=>j.id===id);
   if(!activeJob)return;
-  document.getElementById('sheet-title').textContent=activeJob.name;
+  document.getElementById('sheet-title').innerHTML=(isAsbestos(activeJob)?'<i class="ti ti-biohazard" style="color:var(--amber);font-size:17px;vertical-align:-2px;margin-right:4px" title="Asbestos"></i>':'')+escapeHtml(activeJob.name);
   document.getElementById('sheet-sub').textContent=typeLabel[activeJob.type]+(activeJob.q?' · '+activeJob.q:'');
   document.querySelectorAll('.job-tab').forEach((t,i)=>t.classList.toggle('active',i===0));
   renderJobTab('overview');
@@ -731,6 +744,17 @@ function renderJobTab(tab){
           </div>
           <div onclick="setPriority('urgent')" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:var(--radius);border:2px solid ${isUrgent(j)?'var(--red)':'var(--border)'};background:${isUrgent(j)?'var(--red-bg)':'var(--bg2)'};cursor:pointer;font-size:14px;font-weight:600;color:${isUrgent(j)?'var(--red)':'var(--text)'}">
             <i class="ti ti-flag-3" style="font-size:17px"></i>Urgent
+          </div>
+        </div>
+      </div>
+      <div class="ssec">
+        <div class="ssec-title">Hazards</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div onclick="setAsbestos(false)" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:var(--radius);border:2px solid ${!isAsbestos(j)?'var(--blue)':'var(--border)'};background:${!isAsbestos(j)?'var(--blue-bg)':'var(--bg2)'};cursor:pointer;font-size:14px;font-weight:600">
+            <i class="ti ti-circle-check" style="font-size:17px"></i>None
+          </div>
+          <div onclick="setAsbestos(true)" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:var(--radius);border:2px solid ${isAsbestos(j)?'var(--amber)':'var(--border)'};background:${isAsbestos(j)?'var(--amber-bg)':'var(--bg2)'};cursor:pointer;font-size:14px;font-weight:600;color:${isAsbestos(j)?'var(--amber)':'var(--text)'}">
+            <i class="ti ti-biohazard" style="font-size:17px"></i>Asbestos
           </div>
         </div>
       </div>
@@ -873,7 +897,7 @@ function renderPhotosTab(j){
       </div>
       <button class="btn" style="width:100%;justify-content:center;margin-top:14px;padding:10px;font-size:12px;color:var(--text2)" onclick="syncAllFolders(this)"><i class="ti ti-folders"></i> Create folders for all jobs</button>
     </div>`;
-  ensureJobFolder(j.name); // confirm/create in background and refresh the link
+  if(!known)ensureJobFolder(j.name); // only create/confirm when we don't already have the folder link — avoids duplicate folders
 }
 
 // Get-or-create THIS job's Drive folder, then show a direct link
@@ -1077,6 +1101,18 @@ function setPriority(level){
   jobMeta[activeJob.id].priority=val;
   const inSheet=sheetJobs.find(j=>j.id===activeJob.id);if(inSheet)inSheet.priority=val;
   const inLocal=localJobs.find(j=>j.id===activeJob.id);if(inLocal)inLocal.priority=val;
+  scheduleSave();
+  renderJobs();
+  renderJobTab('overview');
+}
+
+function setAsbestos(on){
+  if(!activeJob)return;
+  activeJob.asbestos=!!on;
+  if(!jobMeta[activeJob.id])jobMeta[activeJob.id]={type:'',crew:'',ins:'',priority:'',asbestos:false};
+  jobMeta[activeJob.id].asbestos=!!on;
+  const inSheet=sheetJobs.find(j=>j.id===activeJob.id);if(inSheet)inSheet.asbestos=!!on;
+  const inLocal=localJobs.find(j=>j.id===activeJob.id);if(inLocal)inLocal.asbestos=!!on;
   scheduleSave();
   renderJobs();
   renderJobTab('overview');
@@ -1393,7 +1429,7 @@ function deleteSchedEvent(id){
 // ── NEW JOB ──
 function openNewModal(){
   document.getElementById('nj-date').value=new Date().toISOString().split('T')[0];
-  ['nj-name','nj-notes','nj-ins'].forEach(id=>document.getElementById(id).value='');
+  ['nj-name','nj-notes','nj-ins','nj-phone','nj-email','nj-address','nj-agent','nj-adjuster','nj-claim'].forEach(id=>document.getElementById(id).value='');
   populateSelects();
   document.getElementById('new-modal').classList.add('open');
 }
@@ -1405,16 +1441,28 @@ async function addJob(){
   const crew=document.getElementById('nj-crew').value;
   const ins=document.getElementById('nj-ins').value.trim();
   const notes=document.getElementById('nj-notes').value.trim();
+  const contact={
+    name,
+    phone:document.getElementById('nj-phone').value.trim(),
+    email:document.getElementById('nj-email').value.trim(),
+    address:document.getElementById('nj-address').value.trim(),
+    agent:document.getElementById('nj-agent').value.trim(),
+    adjuster:document.getElementById('nj-adjuster').value.trim(),
+    claim:document.getElementById('nj-claim').value.trim(),
+    mailing:''
+  };
   closeModal('new-modal');
   showToast('Adding to Job Cost Sheet…');
   try{
     const out=await apiPostJson({action:'addJob',name,start:date});
     if(!out||!out.ok)throw new Error((out&&out.error)||'addJob failed');
-    // Attach type/crew/insurance/notes to the new sheet job
+    // Attach type/crew/insurance/notes/contact to the new sheet job
     jobMeta[out.id]={type,crew,ins};
     jobTypes[out.id]=type;
     try{localStorage.setItem('archer_jobTypes',JSON.stringify(jobTypes));}catch(e){}
     if(notes)jobNotes[out.id]=notes;
+    jobContacts[out.id]=contact;
+    if(out.folderUrl)jobFolders[name]=out.folderUrl; // record the folder so the Photos tab won't create a duplicate
     await saveAll();
     showToast('Added to Job Cost Sheet ✓');
     await refreshData();
@@ -1423,6 +1471,7 @@ async function addJob(){
     const id=nextId++;
     localJobs.unshift({id,name,type,crew,q:'',start:date,closed:false,closeDate:'',ins,fromSheet:false});
     if(notes)jobNotes[id]=notes;
+    jobContacts[id]=contact;
     scheduleSave();
     alert('Could not reach the Job Cost Sheet, so this job was saved in the app only. Check your connection — it will need to be added to the cost sheet manually.');
   }
