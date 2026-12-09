@@ -997,7 +997,9 @@ function renderRepairsTab(j){
   const totalDone=tasks.filter(t=>t.done).length;
   const body=document.getElementById('tab-body');
   let html=`<div class="ssec">
-    <div class="ssec-title" style="display:flex;justify-content:space-between">Tasks <span>${totalDone}/${tasks.length} done</span></div>`;
+    <div class="ssec-title" style="display:flex;justify-content:space-between;align-items:center">Tasks
+      <span style="display:flex;align-items:center;gap:10px"><span style="font-weight:500;color:var(--text2)">${totalDone}/${tasks.length} done</span>
+      <button class="btn btn-primary" style="padding:5px 11px;font-size:12px" onclick="saveNow()"><i class="ti ti-device-floppy"></i>Save</button></span></div>`;
   rooms.forEach(room=>{
     const rt=tasks.filter(t=>t.room===room).sort((a,b)=>a.order-b.order);
     const rd=rt.filter(t=>t.done).length;
@@ -1564,8 +1566,9 @@ function renderSchedule(){
         <span><span class="cal-dot ev"></span>Scheduled</span>
       </div>
     </div>
-    <div style="margin-bottom:14px">
-      <button class="btn btn-primary" onclick="openEventModal()" style="width:100%;justify-content:center;padding:11px"><i class="ti ti-calendar-plus"></i>Schedule Something</button>
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <button class="btn btn-primary" onclick="openEventModal()" style="flex:1;justify-content:center;padding:11px"><i class="ti ti-calendar-plus"></i>Schedule Something</button>
+      <button class="btn" onclick="saveNow()" style="justify-content:center;padding:11px 16px"><i class="ti ti-device-floppy"></i>Save</button>
     </div>
     <div class="ssec-title" style="padding:0 2px">${fmtDate(calSel)}</div>
     ${sel.length?sel.slice().sort((a,b)=>((a.item&&a.item.time)||'')<((b.item&&b.item.time)||'')?-1:1).map(schedRow).join(''):'<div style="text-align:center;color:var(--text3);font-size:13px;padding:16px 0 24px">Nothing scheduled this day.</div>'}
@@ -1597,14 +1600,14 @@ function addSchedEvent(){
   closeModal('event-modal');
   calSel=date;
   const d=new Date(date+'T00:00:00');calY=d.getFullYear();calM=d.getMonth();
-  scheduleSave();
   renderSchedule();
+  saveNow();
 }
 function deleteSchedEvent(id){
   if(!confirm('Remove this scheduled item?'))return;
   schedItems=schedItems.filter(e=>e.id!==id);
-  scheduleSave();
   renderSchedule();
+  saveNow();
 }
 
 // ── NEW JOB ──
