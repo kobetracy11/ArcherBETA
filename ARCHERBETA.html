@@ -506,7 +506,13 @@ function mergeChecklistsIntoTasks(){
   jobChecklists={};
 }
 
-async function refreshData(){
+async function refreshData(force){
+  // Never let a background sync overwrite changes that haven't been saved yet
+  if(dirty && !force){
+    setSyncBadge('live');
+    document.getElementById('sync-bar').innerHTML='<i class="ti ti-device-floppy" style="font-size:13px;color:var(--blue)"></i> Unsaved changes — tap Save';
+    return;
+  }
   // Keep whatever is already on screen; just show a quiet background-updating note
   setSyncBadge('loading');
   if(lastSync){
@@ -620,15 +626,29 @@ function buildSaveSheets(){
     Repairs:repData
   };
 }
-// One request writes every tab (all-or-nothing), so additions reliably persist for everyone.
+// Write every tab, verifying it actually persisted. Prefers the fast batched action; if the backend
+// doesn't have it yet (not redeployed), falls back to verified per-tab saves so saving still works.
 async function saveAll(){
   setSaveState('saving');
+  const sheets=buildSaveSheets();
   try{
-    const out=await apiPostJson({action:'saveAll',sheets:buildSaveSheets()});
-    if(!out||!out.ok)throw new Error((out&&out.error)||'save failed');
-    dirty=false; setSaveState('saved');
-    return true;
-  }catch(e){ setSaveState('error'); return false; }
+    const out=await apiPostJson({action:'saveAll',sheets});
+    if(out&&out.ok){dirty=false;setSaveState('saved');return true;}
+    // Unknown/failed action → try per-tab fallback
+    await saveTabsIndividually(sheets);
+    dirty=false;setSaveState('saved');return true;
+  }catch(e){
+    try{ await saveTabsIndividually(sheets); dirty=false;setSaveState('saved');return true; }
+    catch(e2){ setSaveState('error'); return false; }
+  }
+}
+// Fallback: save each tab with the older 'save' action, checking each response.
+async function saveTabsIndividually(sheets){
+  for(const name of Object.keys(sheets)){
+    const res=await fetch(SCRIPT_URL,{method:'POST',mode:'cors',body:JSON.stringify({action:'save',sheet:name,data:sheets[name]})});
+    const j=await res.json();
+    if(!j||!j.ok)throw new Error('save failed on '+name);
+  }
 }
 
 // ── SELECTS ──
@@ -1225,7 +1245,7 @@ async function pushLocalJob(){
     await saveAll();
     closeSheet();
     showToast('Added to Job Cost Sheet ✓');
-    await refreshData();
+    await refreshData(true);
   }catch(e){
     showToast('Could not reach the cost sheet');
     alert('Could not add this job to the Job Cost Sheet. Check your connection and that the latest script is deployed, then try again.');
@@ -1642,7 +1662,7 @@ async function addJob(){
     if(!out||!out.ok)throw new Error((out&&out.error)||'addJob failed');
     showToast('Added to Job Cost Sheet ✓');
     // Reload so the new sheet row gets its real (positional) id, then attach the details to THAT job
-    await refreshData();
+    await refreshData(true);
     const nj=sheetJobs.find(j=>(j.name||'').toLowerCase()===name.toLowerCase() && (j.start||'')===date)
           || sheetJobs.find(j=>(j.name||'').toLowerCase()===name.toLowerCase());
     if(nj){
