@@ -50,6 +50,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;border:0.5px solid var(--border2);background:var(--bg);color:var(--text);text-decoration:none}
 .btn:active{opacity:0.7}
 .btn-primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-ghost{background:transparent;border-color:var(--border2);color:var(--text2)}
 .btn-green{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
 .btn-red{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
 .btn-drive{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
@@ -174,6 +175,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <div class="logo">ARCHER <span>RESTORATION</span></div>
     <div style="display:flex;align-items:center;gap:8px">
       <span class="sync-badge sync-loading" id="sync-badge"><i class="ti ti-refresh" style="font-size:11px"></i>Syncing</span>
+      <button class="btn" id="save-btn" onclick="saveNow()" style="padding:6px 10px;font-size:12px"><i class="ti ti-check"></i>Saved</button>
       <a class="btn btn-drive" href="https://drive.google.com/drive/u/0/folders/1ZAtp4mCnBoc8yV6KUVkbitL0RAWI0Dyl" target="_blank" style="padding:6px 10px;font-size:12px">
         <i class="ti ti-brand-google-drive"></i>Receipts
       </a>
@@ -206,13 +208,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 </div>
 
 <div id="view-schedule" style="display:none"><div class="page-inner" id="sched-content"></div></div>
+<div id="view-equipment" style="display:none"><div class="page-inner" id="equip-content"></div></div>
 
 <div class="bottomnav">
   <div class="bnav-item active" id="nav-jobs" onclick="showView('jobs',this)"><i class="ti ti-clipboard-list"></i>Jobs</div>
   <div class="bnav-item" onclick="showView('schedule',this)"><i class="ti ti-calendar"></i>Schedule</div>
-  <div class="bnav-item" onclick="showView('timecard',this)"><i class="ti ti-clock"></i>Time Cards</div>
-  <div class="bnav-item" onclick="showView('employees',this)"><i class="ti ti-users"></i>Employees</div>
-  <div class="bnav-item" onclick="openNewModal()"><i class="ti ti-circle-plus"></i>New Job</div>
+  <div class="bnav-item" onclick="showView('equipment',this)"><i class="ti ti-packages"></i>Equip</div>
+  <div class="bnav-item" onclick="showView('timecard',this)"><i class="ti ti-clock"></i>Time</div>
+  <div class="bnav-item" onclick="showView('employees',this)"><i class="ti ti-users"></i>Crew</div>
+  <div class="bnav-item" onclick="openNewModal()"><i class="ti ti-circle-plus"></i>New</div>
 </div>
 
 <div class="sheet-overlay" id="sheet-overlay" onclick="sheetOutside(event)">
@@ -267,6 +271,42 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <div class="modal-footer">
       <button class="btn" onclick="closeModal('new-modal')">Cancel</button>
       <button class="btn btn-primary" onclick="addJob()"><i class="ti ti-check"></i>Add Job</button>
+    </div>
+  </div>
+</div>
+
+<!-- Check Out Equipment Modal -->
+<div class="modal-overlay" id="checkout-modal" onclick="if(event.target===this)closeModal('checkout-modal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><span class="modal-title">Check Out Equipment</span><span style="font-size:24px;color:var(--text3);cursor:pointer" onclick="closeModal('checkout-modal')"><i class="ti ti-x"></i></span></div>
+    <div class="modal-body">
+      <div class="field"><label>Equipment</label><select id="co-type"></select></div>
+      <div class="grid2" style="margin-top:14px">
+        <div class="field" style="margin-bottom:0"><label>Quantity</label><input id="co-qty" type="number" min="1" value="1"></div>
+        <div class="field" style="margin-bottom:0"><label>Date out</label><input id="co-date" type="date"></div>
+      </div>
+      <div class="field" style="margin-top:14px"><label>To job</label><select id="co-job"></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('checkout-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmCheckout()"><i class="ti ti-arrow-right"></i>Check Out</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Equipment Type Modal -->
+<div class="modal-overlay" id="add-equip-modal" onclick="if(event.target===this)closeModal('add-equip-modal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><span class="modal-title">Add Equipment Type</span><span style="font-size:24px;color:var(--text3);cursor:pointer" onclick="closeModal('add-equip-modal')"><i class="ti ti-x"></i></span></div>
+    <div class="modal-body">
+      <div class="field"><label>Type name</label><input id="aet-name" placeholder="e.g. Air Mover" autocomplete="off"></div>
+      <div class="field" style="margin-top:14px"><label>How many owned</label><input id="aet-total" type="number" min="0" value="1"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('add-equip-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addEquipType()"><i class="ti ti-check"></i>Add</button>
     </div>
   </div>
 </div>
@@ -393,6 +433,10 @@ let jobRepairs={};    // jobId -> [{id, room, task, done, date, order}]
 let repairNextId=1;
 let calY=new Date().getFullYear(), calM=new Date().getMonth(), calSel=null;
 let employees=[], timeEntries=[];
+let equipment=[];     // [{type, total}]  — inventory owned
+let checkouts=[];     // [{id, type, qty, jobId, jobName, out, inDate}]  — inDate==='' means still out
+let coNextId=1;
+const DEFAULT_EQUIP=[{type:'Fan',total:0},{type:'Dehumidifier',total:0},{type:'Air Scrubber',total:0},{type:'Ozone',total:0},{type:'Fogger',total:0}];
 let nextId=10000, empNextId=1, tcNextId=1;
 let lastSync=null, saveTimer=null;
 
@@ -430,6 +474,7 @@ function saveCache(){
     localStorage.setItem('archer_cache', JSON.stringify({
       sheetJobs, localJobs, jobNotes, jobChecklists, jobEstimates, jobContacts, jobMeta, jobTypes, jobFolders,
       employees, timeEntries, schedItems, templates, roomTemplates, jobRepairs,
+      equipment, checkouts, coNextId,
       nextId, empNextId, tcNextId, evNextId, ts: Date.now()
     }));
   }catch(e){}
@@ -443,6 +488,7 @@ function loadCache(){
     jobContacts=c.jobContacts||{}; jobMeta=c.jobMeta||{}; jobTypes=c.jobTypes||jobTypes||{}; jobFolders=c.jobFolders||{};
     employees=c.employees||[]; timeEntries=c.timeEntries||[]; schedItems=c.schedItems||[]; templates=c.templates||[]; roomTemplates=c.roomTemplates||[]; jobRepairs=c.jobRepairs||{};
     nextId=c.nextId||nextId; empNextId=c.empNextId||empNextId; tcNextId=c.tcNextId||tcNextId; evNextId=c.evNextId||evNextId;
+    equipment=(c.equipment&&c.equipment.length)?c.equipment:DEFAULT_EQUIP.slice(); checkouts=c.checkouts||[]; coNextId=c.coNextId||coNextId;
     mergeChecklistsIntoTasks();
     return (sheetJobs.length>0 || localJobs.length>0);
   }catch(e){return false;}
@@ -500,6 +546,11 @@ async function refreshData(){
       // Scheduled items
       schedItems=(data.Schedule||[]).map(r=>({id:parseInt(r[0])||Date.now(),date:r[1]||'',time:r[2]||'',title:r[3]||'',jobName:r[4]||'',notes:r[5]||''})).filter(e=>e.date&&e.title);
       evNextId=schedItems.length>0?Math.max(...schedItems.map(e=>e.id))+1:1;
+      // Equipment inventory + checkouts
+      const eq=(data.Equipment||[]).map(r=>({type:(r[0]||'').toString().trim(),total:parseInt(r[1])||0})).filter(e=>e.type);
+      equipment=eq.length?eq:DEFAULT_EQUIP.slice();
+      checkouts=(data.Checkouts||[]).map(r=>({id:parseInt(r[0])||Date.now(),type:(r[1]||'').toString().trim(),qty:parseInt(r[2])||0,jobId:r[3]||'',jobName:r[4]||'',out:r[5]||'',inDate:r[6]||''})).filter(c=>c.type&&c.qty>0);
+      coNextId=checkouts.length>0?Math.max(...checkouts.map(c=>c.id))+1:1;
       // Quick-schedule templates (editable in the Templates tab of the sheet)
       templates=(data.Templates||[]).map(r=>({category:(r[0]||'').toString().trim(),task:(r[1]||'').toString().trim(),offset:parseInt(r[2])||0,anchor:(r[3]||'today').toString().trim().toLowerCase()})).filter(t=>t.category&&t.task);
       // Room repair templates (master, editable in RoomTemplates tab)
@@ -524,50 +575,60 @@ async function refreshData(){
 }
 
 // ── SAVE TO SHEET ──
+let dirty=false;
+function setSaveState(state){
+  const b=document.getElementById('save-btn'); if(!b)return;
+  if(state==='saving'){b.innerHTML='<i class="ti ti-loader"></i>Saving…';b.style.background='var(--bg)';b.style.color='var(--text2)';b.style.borderColor='var(--border2)';}
+  else if(state==='saved'){b.innerHTML='<i class="ti ti-check"></i>Saved';b.style.background='var(--bg)';b.style.color='var(--text3)';b.style.borderColor='var(--border2)';}
+  else if(state==='error'){b.innerHTML='<i class="ti ti-alert-triangle"></i>Retry save';b.style.background='var(--red)';b.style.color='#fff';b.style.borderColor='var(--red)';}
+  else if(state==='dirty'){b.innerHTML='<i class="ti ti-device-floppy"></i>Save';b.style.background='var(--blue)';b.style.color='#fff';b.style.borderColor='var(--blue)';}
+}
 function scheduleSave(){
-  showToast('Saving…');
+  dirty=true; setSaveState('dirty');
   saveCache();
   clearTimeout(saveTimer);
-  saveTimer=setTimeout(saveAll,1500);
+  saveTimer=setTimeout(saveAll,1200);
+}
+// Manual save (the Save button) — fire immediately and report
+async function saveNow(){
+  clearTimeout(saveTimer);
+  saveCache();
+  const ok=await saveAll();
+  showToast(ok?'Saved ✓':'Save failed — check connection and tap Save again');
+  return ok;
 }
 
+function buildSaveSheets(){
+  const checkData=[['jobId','id','text','done']];
+  Object.entries(jobChecklists).forEach(([jobId,items])=>items.forEach(c=>checkData.push([jobId,c.id,c.text,c.done])));
+  const estData=[['jobId','id','name','url','date']];
+  Object.entries(jobEstimates).forEach(([jobId,items])=>items.forEach(e=>estData.push([jobId,e.id,e.name,e.url,e.date])));
+  const repData=[['jobId','room','id','task','done','date','order','sub']];
+  Object.entries(jobRepairs).forEach(([jid,arr])=>arr.forEach(t=>repData.push([jid,t.room,t.id,t.task,t.done,t.date||'',t.order||0,t.sub?'TRUE':''])));
+  return {
+    Employees:[['id','name','role','phone'],...employees.map(e=>[e.id,e.name,e.role,e.phone])],
+    Notes:[['jobId','notes'],...Object.entries(jobNotes).map(([k,v])=>[k,v])],
+    Contacts:[['jobId','name','phone','email','address','agent','adjuster','claim','mailing'],...Object.entries(jobContacts).map(([k,v])=>[k,v.name,v.phone,v.email,v.address,v.agent,v.adjuster||'',v.claim,v.mailing||''])],
+    Checklists:checkData,
+    Estimates:estData,
+    TimeEntries:[['id','emp','date','inTime','outTime','jobName','notes'],...timeEntries.map(e=>[e.id,e.emp,e.date,e.inTime,e.outTime,e.jobName,e.notes])],
+    LocalJobs:[['id','name','type','crew','quarter','start','closed','closeDate','ins'],...localJobs.map(j=>[j.id,j.name,j.type,j.crew,j.q,j.start,j.closed,j.closeDate,j.ins])],
+    JobMeta:[['jobId','type','crew','ins','priority','asbestos'],...Object.entries(jobMeta).map(([k,v])=>[k,v.type||'',v.crew||'',v.ins||'',v.priority||'',v.asbestos?'TRUE':''])],
+    Schedule:[['id','date','time','title','jobName','notes'],...schedItems.map(e=>[e.id,e.date,e.time,e.title,e.jobName,e.notes])],
+    Equipment:[['type','total'],...equipment.map(e=>[e.type,e.total||0])],
+    Checkouts:[['id','type','qty','jobId','jobName','out','inDate'],...checkouts.map(c=>[c.id,c.type,c.qty,c.jobId,c.jobName,c.out||'',c.inDate||''])],
+    Repairs:repData
+  };
+}
+// One request writes every tab (all-or-nothing), so additions reliably persist for everyone.
 async function saveAll(){
+  setSaveState('saving');
   try{
-    // Employees
-    const empData=[['id','name','role','phone'],...employees.map(e=>[e.id,e.name,e.role,e.phone])];
-    await apiPost('Employees',empData);
-    // Notes
-    const notesData=[['jobId','notes'],...Object.entries(jobNotes).map(([k,v])=>[k,v])];
-    await apiPost('Notes',notesData);
-    // Contacts
-    const contactData=[['jobId','name','phone','email','address','agent','adjuster','claim','mailing'],...Object.entries(jobContacts).map(([k,v])=>[k,v.name,v.phone,v.email,v.address,v.agent,v.adjuster||'',v.claim,v.mailing||''])];
-    await apiPost('Contacts',contactData);
-    // Checklists
-    const checkData=[['jobId','id','text','done']];
-    Object.entries(jobChecklists).forEach(([jobId,items])=>items.forEach(c=>checkData.push([jobId,c.id,c.text,c.done])));
-    await apiPost('Checklists',checkData);
-    // Estimates
-    const estData=[['jobId','id','name','url','date']];
-    Object.entries(jobEstimates).forEach(([jobId,items])=>items.forEach(e=>estData.push([jobId,e.id,e.name,e.url,e.date])));
-    await apiPost('Estimates',estData);
-    // Time entries
-    const tcData=[['id','emp','date','inTime','outTime','jobName','notes'],...timeEntries.map(e=>[e.id,e.emp,e.date,e.inTime,e.outTime,e.jobName,e.notes])];
-    await apiPost('TimeEntries',tcData);
-    // Local jobs
-    const ljData=[['id','name','type','crew','quarter','start','closed','closeDate','ins'],...localJobs.map(j=>[j.id,j.name,j.type,j.crew,j.q,j.start,j.closed,j.closeDate,j.ins])];
-    await apiPost('LocalJobs',ljData);
-    // Job meta
-    const metaData=[['jobId','type','crew','ins','priority','asbestos'],...Object.entries(jobMeta).map(([k,v])=>[k,v.type||'',v.crew||'',v.ins||'',v.priority||'',v.asbestos?'TRUE':''])];
-    await apiPost('JobMeta',metaData);
-    // Scheduled items
-    const schedData=[['id','date','time','title','jobName','notes'],...schedItems.map(e=>[e.id,e.date,e.time,e.title,e.jobName,e.notes])];
-    await apiPost('Schedule',schedData);
-    // Repairs (room-based repair tasks per job)
-    const repData=[['jobId','room','id','task','done','date','order','sub']];
-    Object.entries(jobRepairs).forEach(([jid,arr])=>arr.forEach(t=>repData.push([jid,t.room,t.id,t.task,t.done,t.date||'',t.order||0,t.sub?'TRUE':''])));
-    await apiPost('Repairs',repData);
-    showToast('Saved ✓');
-  }catch(e){showToast('Save failed — check connection');}
+    const out=await apiPostJson({action:'saveAll',sheets:buildSaveSheets()});
+    if(!out||!out.ok)throw new Error((out&&out.error)||'save failed');
+    dirty=false; setSaveState('saved');
+    return true;
+  }catch(e){ setSaveState('error'); return false; }
 }
 
 // ── SELECTS ──
@@ -1269,10 +1330,130 @@ function showView(v,el){
   document.getElementById('view-schedule').style.display=v==='schedule'?'block':'none';
   document.getElementById('view-timecard').style.display=v==='timecard'?'block':'none';
   document.getElementById('view-employees').style.display=v==='employees'?'block':'none';
+  document.getElementById('view-equipment').style.display=v==='equipment'?'block':'none';
   document.getElementById('job-filters').style.display=v==='jobs'?'flex':'none';
   if(v==='schedule')renderSchedule();
   if(v==='timecard')renderTimeCards();
   if(v==='employees')renderEmployees();
+  if(v==='equipment')renderEquipment();
+}
+
+// ── EQUIPMENT CHECKOUT ──
+function equipOut(type){return checkouts.filter(c=>!c.inDate&&c.type===type).reduce((s,c)=>s+(c.qty||0),0);}
+function equipAvail(type){const e=equipment.find(x=>x.type===type);return (e?e.total:0)-equipOut(type);}
+function renderEquipment(){
+  const el=document.getElementById('equip-content');
+  const active=checkouts.filter(c=>!c.inDate);
+  let totalOut=0,totalOwned=0;
+  equipment.forEach(e=>{totalOwned+=e.total||0;});
+  active.forEach(c=>{totalOut+=c.qty||0;});
+  let html=`<div class="page-title">Equipment <button class="btn btn-primary" onclick="openCheckout()"><i class="ti ti-arrow-right"></i>Check Out</button></div>`;
+  html+=`<div class="metrics" style="margin:0 0 14px">
+    <div class="metric"><div class="metric-val">${totalOwned}</div><div class="metric-label">Owned</div></div>
+    <div class="metric"><div class="metric-val val-blue">${totalOut}</div><div class="metric-label">Out</div></div>
+    <div class="metric"><div class="metric-val val-green">${totalOwned-totalOut}</div><div class="metric-label">Available</div></div>
+  </div>`;
+  // Inventory per type
+  html+=`<div class="ssec"><div class="ssec-title">Inventory</div>`;
+  equipment.forEach((e,i)=>{
+    const out=equipOut(e.type), avail=(e.total||0)-out;
+    html+=`<div style="display:flex;align-items:center;gap:10px;border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:10px 12px;margin-bottom:8px">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14px;font-weight:600">${escapeHtml(e.type)}</div>
+        <div style="font-size:11px;color:var(--text2)">${out} out · <span style="color:${avail>0?'var(--green)':'var(--red)'};font-weight:600">${avail} available</span></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px">
+        <span style="font-size:11px;color:var(--text3)">Own</span>
+        <input type="number" min="0" value="${e.total||0}" onchange="setEquipTotal(${i},this.value)" style="width:52px;font-size:14px;padding:5px 6px;border-radius:7px;border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);text-align:center;font-family:inherit">
+        <span style="font-size:16px;color:var(--text3);cursor:pointer;padding:3px" onclick="removeEquipType(${i})" title="Remove type"><i class="ti ti-x"></i></span>
+      </div>
+    </div>`;
+  });
+  html+=`<button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:2px" onclick="openAddEquipType()"><i class="ti ti-plus"></i>Add equipment type</button></div>`;
+  // Active checkouts grouped by job (per-job breakdown)
+  html+=`<div class="ssec"><div class="ssec-title">Out on Jobs <span style="color:var(--text3);font-weight:500">${active.length?'· '+active.length:''}</span></div>`;
+  if(!active.length){
+    html+=`<div style="color:var(--text3);font-size:13px;padding:8px 0 4px">Nothing checked out right now.</div>`;
+  }else{
+    const byJob={};active.forEach(c=>{(byJob[c.jobName||'—']=byJob[c.jobName||'—']||[]).push(c);});
+    Object.keys(byJob).sort().forEach(jn=>{
+      html+=`<div style="border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:11px 12px;margin-bottom:9px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:7px">${escapeHtml(jn)}</div>`;
+      byJob[jn].forEach(c=>{
+        html+=`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:0.5px solid var(--border)">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:600">${escapeHtml(c.type)}</div>
+            <div style="font-size:11px;color:var(--text3)">out ${c.out||'—'}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="font-size:15px;color:var(--text3);cursor:pointer;padding:2px 6px;border:0.5px solid var(--border2);border-radius:6px" onclick="adjustCheckout(${c.id},-1)">–</span>
+            <span style="font-size:14px;font-weight:700;min-width:20px;text-align:center">${c.qty}</span>
+            <span style="font-size:15px;color:var(--text3);cursor:pointer;padding:2px 6px;border:0.5px solid var(--border2);border-radius:6px" onclick="adjustCheckout(${c.id},1)">+</span>
+            <button class="btn btn-ghost" style="font-size:12px;padding:5px 9px;margin-left:2px" onclick="checkIn(${c.id})">Check in</button>
+          </div>
+        </div>`;
+      });
+      html+=`</div>`;
+    });
+  }
+  html+=`</div>`;
+  el.innerHTML=html;
+}
+function setEquipTotal(i,val){equipment[i].total=Math.max(0,parseInt(val)||0);scheduleSave();renderEquipment();}
+function removeEquipType(i){
+  const e=equipment[i];if(!e)return;
+  if(equipOut(e.type)>0){showToast(e.type+' still has units out');return;}
+  equipment.splice(i,1);scheduleSave();renderEquipment();
+}
+function openAddEquipType(){
+  document.getElementById('aet-name').value='';
+  document.getElementById('aet-total').value='1';
+  document.getElementById('add-equip-modal').classList.add('open');
+}
+function addEquipType(){
+  const name=document.getElementById('aet-name').value.trim();
+  if(!name)return;
+  if(equipment.some(e=>e.type.toLowerCase()===name.toLowerCase())){showToast('That type already exists');return;}
+  equipment.push({type:name,total:Math.max(0,parseInt(document.getElementById('aet-total').value)||0)});
+  closeModal('add-equip-modal');scheduleSave();renderEquipment();
+}
+function openCheckout(){
+  if(!equipment.length){showToast('Add an equipment type first');return;}
+  const typeSel=document.getElementById('co-type');
+  typeSel.innerHTML=equipment.map(e=>`<option value="${escapeHtml(e.type)}">${escapeHtml(e.type)} (${equipAvail(e.type)} available)</option>`).join('');
+  const jobs=getAllJobs().filter(j=>!j.closed);
+  document.getElementById('co-job').innerHTML=jobs.map(j=>`<option value="${j.id}">${escapeHtml(j.name)}</option>`).join('')||'<option value="">No open jobs</option>';
+  document.getElementById('co-qty').value='1';
+  document.getElementById('co-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('checkout-modal').classList.add('open');
+}
+function confirmCheckout(){
+  const type=document.getElementById('co-type').value;
+  const qty=Math.max(1,parseInt(document.getElementById('co-qty').value)||1);
+  const jobId=document.getElementById('co-job').value;
+  const job=getAllJobs().find(j=>String(j.id)===String(jobId));
+  const out=document.getElementById('co-date').value||new Date().toISOString().split('T')[0];
+  if(!type||!job){showToast('Pick equipment and a job');return;}
+  const avail=equipAvail(type);
+  if(qty>avail){showToast('Only '+avail+' '+type+' available');return;}
+  // Merge into an existing active line for same type+job+date, else new
+  const ex=checkouts.find(c=>!c.inDate&&c.type===type&&String(c.jobId)===String(job.id)&&c.out===out);
+  if(ex){ex.qty+=qty;}
+  else{checkouts.push({id:coNextId++,type,qty,jobId:job.id,jobName:job.name,out,inDate:''});}
+  closeModal('checkout-modal');scheduleSave();renderEquipment();
+  showToast(qty+' '+type+' → '+job.name);
+}
+function adjustCheckout(id,delta){
+  const c=checkouts.find(x=>x.id===id);if(!c||c.inDate)return;
+  if(delta>0){ if(equipAvail(c.type)<=0){showToast('None available');return;} c.qty++; }
+  else{ c.qty--; if(c.qty<=0){c.inDate=new Date().toISOString().split('T')[0];} }
+  scheduleSave();renderEquipment();
+}
+function checkIn(id){
+  const c=checkouts.find(x=>x.id===id);if(!c)return;
+  c.inDate=new Date().toISOString().split('T')[0];
+  scheduleSave();renderEquipment();
+  showToast(c.qty+' '+c.type+' checked in');
 }
 
 // ── SCHEDULE / CALENDAR ──
@@ -1456,16 +1637,20 @@ async function addJob(){
   try{
     const out=await apiPostJson({action:'addJob',name,start:date});
     if(!out||!out.ok)throw new Error((out&&out.error)||'addJob failed');
-    // Attach type/crew/insurance/notes/contact to the new sheet job
-    jobMeta[out.id]={type,crew,ins};
-    jobTypes[out.id]=type;
-    try{localStorage.setItem('archer_jobTypes',JSON.stringify(jobTypes));}catch(e){}
-    if(notes)jobNotes[out.id]=notes;
-    jobContacts[out.id]=contact;
-    if(out.folderUrl)jobFolders[name]=out.folderUrl; // record the folder so the Photos tab won't create a duplicate
-    await saveAll();
     showToast('Added to Job Cost Sheet ✓');
+    // Reload so the new sheet row gets its real (positional) id, then attach the details to THAT job
     await refreshData();
+    const nj=sheetJobs.find(j=>(j.name||'').toLowerCase()===name.toLowerCase() && (j.start||'')===date)
+          || sheetJobs.find(j=>(j.name||'').toLowerCase()===name.toLowerCase());
+    if(nj){
+      jobMeta[nj.id]={type,crew,ins};
+      jobTypes[nj.id]=type;
+      try{localStorage.setItem('archer_jobTypes',JSON.stringify(jobTypes));}catch(e){}
+      if(notes)jobNotes[nj.id]=notes;
+      jobContacts[nj.id]=contact;           // contact entered in New Job now lands on the job's Contact tab
+      if(out.folderUrl)jobFolders[nj.name]=out.folderUrl;
+      await saveAll();
+    }
   }catch(e){
     // Offline / script error — keep the job locally so nothing is lost
     const id=nextId++;
@@ -1486,6 +1671,11 @@ function closeModal(id){document.getElementById(id).classList.remove('open');}
 
 // Load job type overrides from localStorage
 try{jobTypes=JSON.parse(localStorage.getItem('archer_jobTypes'))||{};}catch(e){jobTypes={};}
+
+// Best-effort save if the app is closed with unsaved changes
+window.addEventListener('beforeunload',()=>{
+  if(dirty){try{navigator.sendBeacon(SCRIPT_URL,new Blob([JSON.stringify({action:'saveAll',sheets:buildSaveSheets()})],{type:'text/plain'}));}catch(e){}}
+});
 
 // Register service worker (offline support + installable app)
 if('serviceWorker' in navigator){
