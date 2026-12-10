@@ -448,6 +448,20 @@ function fmtDate(s){if(!s)return '—';try{return new Date(s+'T00:00:00').toLoca
 function fmtTime(t){if(!t)return '—';try{const[h,m]=t.split(':');const hh=parseInt(h);return(hh%12||12)+':'+m+(hh>=12?' PM':' AM');}catch(e){return t;}}
 function calcHours(i,o){if(!i||!o)return null;const[ih,im]=i.split(':').map(Number);const[oh,om]=o.split(':').map(Number);const mins=(oh*60+om)-(ih*60+im);return mins>0?(mins/60).toFixed(1):null;}
 function timeAgo(d){if(!d)return '';const m=Math.round((new Date()-d)/60000);if(m<1)return 'just now';if(m<60)return m+'m ago';return Math.round(m/60)+'h ago';}
+// Google Sheets turns 'yyyy-MM-dd' / 'HH:MM' strings into real date/time values, so on read-back they
+// come back as full timestamps. These pull them back to clean strings so schedule items stay put.
+function toDateStr(v){
+  if(v===''||v==null)return '';
+  if(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v))return v;
+  const d=new Date(v); if(isNaN(d.getTime()))return (typeof v==='string'?v:'');
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function toTimeStr(v){
+  if(v===''||v==null)return '';
+  if(typeof v==='string'&&/^\d{1,2}:\d{2}/.test(v))return v.slice(0,5);
+  const d=new Date(v); if(isNaN(d.getTime()))return (typeof v==='string'?v:'');
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
 function initials(n){return n.split(' ').map(w=>w[0]).join('').toUpperCase().substring(0,2);}
 function avatarBg(n){const c=['#E6F1FB','#E1F5EE','#FAEEDA','#FAECE7','#EAF3DE'];return c[n.charCodeAt(0)%c.length];}
 function avatarFg(n){const c=['#185FA5','#0F6E56','#854F0B','#993C1D','#3B6D11'];return c[n.charCodeAt(0)%c.length];}
@@ -550,7 +564,7 @@ async function refreshData(force){
       jobFolders={};(data.Folders||[]).forEach(r=>{if(r[0])jobFolders[r[0].toString().trim()]=r[1]||'';});
       sheetJobs.forEach(j=>{const m=jobMeta[j.id];if(!m)return;if(m.type&&!jobTypes[j.id])j.type=m.type;if(m.crew)j.crew=m.crew;if(m.ins)j.ins=m.ins;if(m.priority)j.priority=m.priority;if(m.asbestos)j.asbestos=true;});
       // Scheduled items
-      schedItems=(data.Schedule||[]).map(r=>({id:parseInt(r[0])||Date.now(),date:r[1]||'',time:r[2]||'',title:r[3]||'',jobName:r[4]||'',notes:r[5]||''})).filter(e=>e.date&&e.title);
+      schedItems=(data.Schedule||[]).map(r=>({id:parseInt(r[0])||Date.now(),date:toDateStr(r[1]),time:toTimeStr(r[2]),title:r[3]||'',jobName:r[4]||'',notes:r[5]||''})).filter(e=>e.date&&e.title);
       evNextId=schedItems.length>0?Math.max(...schedItems.map(e=>e.id))+1:1;
       // Equipment inventory + checkouts
       const eq=(data.Equipment||[]).map(r=>({type:(r[0]||'').toString().trim(),total:parseInt(r[1])||0})).filter(e=>e.type);
@@ -562,7 +576,7 @@ async function refreshData(force){
       // Room repair templates (master, editable in RoomTemplates tab)
       roomTemplates=(data.RoomTemplates||[]).map(r=>({category:(r[0]||'').toString().trim(),type:(r[1]||'').toString().trim(),task:(r[2]||'').toString().trim(),order:parseInt(r[3])||0,sub:(r[4]===true||(r[4]||'').toString().trim().toUpperCase()==='TRUE'||(r[4]||'').toString().trim().toLowerCase()==='x')})).filter(t=>t.category&&t.type&&t.task);
       // Per-job repair tasks (Repairs tab: jobId,room,id,task,done,date,order)
-      jobRepairs={};(data.Repairs||[]).forEach(r=>{if(!r[0])return;const jid=r[0];if(!jobRepairs[jid])jobRepairs[jid]=[];jobRepairs[jid].push({room:(r[1]||'').toString().trim(),id:parseInt(r[2])||Date.now(),task:(r[3]||'').toString().trim(),done:r[4]==='TRUE'||r[4]===true||r[4]==='true',date:r[5]||'',order:parseInt(r[6])||0,sub:(r[7]===true||(r[7]||'').toString().trim().toUpperCase()==='TRUE'||(r[7]||'').toString().trim().toLowerCase()==='true')});});
+      jobRepairs={};(data.Repairs||[]).forEach(r=>{if(!r[0])return;const jid=r[0];if(!jobRepairs[jid])jobRepairs[jid]=[];jobRepairs[jid].push({room:(r[1]||'').toString().trim(),id:parseInt(r[2])||Date.now(),task:(r[3]||'').toString().trim(),done:r[4]==='TRUE'||r[4]===true||r[4]==='true',date:toDateStr(r[5]),order:parseInt(r[6])||0,sub:(r[7]===true||(r[7]||'').toString().trim().toUpperCase()==='TRUE'||(r[7]||'').toString().trim().toLowerCase()==='true')});});
       mergeChecklistsIntoTasks();
       var _allRep=[];Object.values(jobRepairs).forEach(a=>a.forEach(t=>_allRep.push(t.id)));
       repairNextId=_allRep.length>0?Math.max.apply(null,_allRep)+1:1;
@@ -1596,9 +1610,8 @@ function renderSchedule(){
         <span><span class="cal-dot ev"></span>Scheduled</span>
       </div>
     </div>
-    <div style="display:flex;gap:8px;margin-bottom:14px">
-      <button class="btn btn-primary" onclick="openEventModal()" style="flex:1;justify-content:center;padding:11px"><i class="ti ti-calendar-plus"></i>Schedule Something</button>
-      <button class="btn" onclick="saveNow()" style="justify-content:center;padding:11px 16px"><i class="ti ti-device-floppy"></i>Save</button>
+    <div style="margin-bottom:14px">
+      <button class="btn btn-primary" onclick="openEventModal()" style="width:100%;justify-content:center;padding:11px"><i class="ti ti-calendar-plus"></i>Schedule Something</button>
     </div>
     <div class="ssec-title" style="padding:0 2px">${fmtDate(calSel)}</div>
     ${sel.length?sel.slice().sort((a,b)=>((a.item&&a.item.time)||'')<((b.item&&b.item.time)||'')?-1:1).map(schedRow).join(''):'<div style="text-align:center;color:var(--text3);font-size:13px;padding:16px 0 24px">Nothing scheduled this day.</div>'}
