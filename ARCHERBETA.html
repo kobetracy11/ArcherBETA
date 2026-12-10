@@ -451,7 +451,7 @@ function timeAgo(d){if(!d)return '';const m=Math.round((new Date()-d)/60000);if(
 function initials(n){return n.split(' ').map(w=>w[0]).join('').toUpperCase().substring(0,2);}
 function avatarBg(n){const c=['#E6F1FB','#E1F5EE','#FAEEDA','#FAECE7','#EAF3DE'];return c[n.charCodeAt(0)%c.length];}
 function avatarFg(n){const c=['#185FA5','#0F6E56','#854F0B','#993C1D','#3B6D11'];return c[n.charCodeAt(0)%c.length];}
-function setSyncBadge(s){const b=document.getElementById('sync-badge');b.className='sync-badge';if(s==='live'){b.classList.add('sync-live');b.innerHTML='<i class="ti ti-circle-check" style="font-size:11px"></i> Live';}if(s==='error'){b.classList.add('sync-err');b.innerHTML='<i class="ti ti-alert-circle" style="font-size:11px"></i> Offline';}if(s==='loading'){b.classList.add('sync-loading');b.innerHTML='<i class="ti ti-refresh" style="font-size:11px"></i> Syncing';}}
+function setSyncBadge(s){const b=document.getElementById('sync-badge');b.className='sync-badge';if(s==='live'){b.classList.add('sync-live');b.innerHTML='<i class="ti ti-refresh" style="font-size:11px"></i> Refresh';}if(s==='error'){b.classList.add('sync-err');b.innerHTML='<i class="ti ti-alert-circle" style="font-size:11px"></i> Offline';}if(s==='loading'){b.classList.add('sync-loading');b.innerHTML='<i class="ti ti-loader" style="font-size:11px"></i> Loading';}}
 function showToast(msg){const t=document.getElementById('saving-toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
 
 // ── API CALLS ──
@@ -569,7 +569,7 @@ async function refreshData(force){
     }
     lastSync=new Date();
     setSyncBadge('live');
-    document.getElementById('sync-bar').innerHTML='<i class="ti ti-circle-check" style="font-size:13px;color:var(--green)"></i> Live · '+timeAgo(lastSync);
+    document.getElementById('sync-bar').innerHTML='<i class="ti ti-circle-check" style="font-size:13px;color:var(--green)"></i> Loaded from sheet · '+timeAgo(lastSync)+' · tap to refresh';
     populateSelects();
     saveCache();
   }catch(e){
@@ -595,12 +595,18 @@ function scheduleSave(){
   clearTimeout(saveTimer);
   saveTimer=setTimeout(saveAll,1200);
 }
-// Manual save (the Save button) — fire immediately and report
+// Manual save (the Save button) — fire immediately and report the truth in the status bar
 async function saveNow(){
   clearTimeout(saveTimer);
   saveCache();
+  const bar=document.getElementById('sync-bar');
+  if(bar)bar.innerHTML='<i class="ti ti-loader" style="font-size:13px"></i> Saving to the sheet…';
   const ok=await saveAll();
-  showToast(ok?'Saved ✓':'Save failed — check connection and tap Save again');
+  if(bar){
+    if(ok)bar.innerHTML='<i class="ti ti-circle-check" style="font-size:13px;color:var(--green)"></i> Saved to the sheet · '+timeAgo(lastSync);
+    else bar.innerHTML='<i class="ti ti-alert-circle" style="font-size:13px;color:var(--red)"></i> '+(lastSaveError||'Save failed — tap Save to retry');
+  }
+  showToast(ok?'Saved ✓':'Save failed');
   return ok;
 }
 
@@ -626,28 +632,32 @@ function buildSaveSheets(){
     Repairs:repData
   };
 }
-// Write every tab, verifying it actually persisted. Prefers the fast batched action; if the backend
-// doesn't have it yet (not redeployed), falls back to verified per-tab saves so saving still works.
+let lastSaveError='';
+// Write every tab, VERIFYING each one actually persisted. Prefers the fast batched action; if the
+// backend doesn't have it yet, falls back to verified per-tab saves so saving still works.
 async function saveAll(){
-  setSaveState('saving');
+  setSaveState('saving'); lastSaveError='';
   const sheets=buildSaveSheets();
   try{
     const out=await apiPostJson({action:'saveAll',sheets});
-    if(out&&out.ok){dirty=false;setSaveState('saved');return true;}
-    // Unknown/failed action → try per-tab fallback
+    if(out&&out.ok){dirty=false;lastSync=new Date();setSaveState('saved');return true;}
     await saveTabsIndividually(sheets);
-    dirty=false;setSaveState('saved');return true;
+    dirty=false;lastSync=new Date();setSaveState('saved');return true;
   }catch(e){
-    try{ await saveTabsIndividually(sheets); dirty=false;setSaveState('saved');return true; }
-    catch(e2){ setSaveState('error'); return false; }
+    try{ await saveTabsIndividually(sheets); dirty=false;lastSync=new Date();setSaveState('saved');return true; }
+    catch(e2){ lastSaveError=String((e2&&e2.message)||e2); setSaveState('error'); return false; }
   }
 }
-// Fallback: save each tab with the older 'save' action, checking each response.
+// Fallback: save each tab with the 'save' action, checking each response. Gives a clear reason on failure.
 async function saveTabsIndividually(sheets){
   for(const name of Object.keys(sheets)){
-    const res=await fetch(SCRIPT_URL,{method:'POST',mode:'cors',body:JSON.stringify({action:'save',sheet:name,data:sheets[name]})});
-    const j=await res.json();
-    if(!j||!j.ok)throw new Error('save failed on '+name);
+    let res;
+    try{ res=await fetch(SCRIPT_URL,{method:'POST',mode:'cors',body:JSON.stringify({action:'save',sheet:name,data:sheets[name]})}); }
+    catch(err){ throw new Error('Could not reach the backend. In the Apps Script deployment, set "Who has access" to Anyone.'); }
+    let j;
+    try{ j=await res.json(); }
+    catch(err){ throw new Error('Backend returned a sign-in page, not data — set the deployment’s "Who has access" to Anyone.'); }
+    if(!j||!j.ok)throw new Error((j&&j.error)||('save failed on '+name));
   }
 }
 
@@ -1710,19 +1720,20 @@ if(loadCache()){
   try{const c=JSON.parse(localStorage.getItem('archer_cache'));if(c&&c.ts)lastSync=new Date(c.ts);}catch(e){}
   renderJobs();
   populateSelects();
-  document.getElementById('sync-bar').innerHTML='<i class="ti ti-refresh" style="font-size:13px"></i> Showing saved data · updating…';
+  document.getElementById('sync-bar').innerHTML='<i class="ti ti-refresh" style="font-size:13px"></i> Showing saved data · tap Refresh to load the latest';
 }
+// MANUAL MODE: load once on open. After that, nothing reloads on its own —
+// you Save to push changes, and tap Refresh to pull the latest. Nothing is ever auto-overwritten.
 refreshData();
-// Auto-sync every 60 seconds
-setInterval(refreshData,60*1000);
-// Sync instantly when the app is reopened or brought back to the foreground
-let lastFocusSync=Date.now();
-document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible' && Date.now()-lastFocusSync>8000){
-    lastFocusSync=Date.now();
-    refreshData();
-  }
-});
+// Tap the status bar / badge to pull the latest from the sheet (warns if you have unsaved changes)
+function manualRefresh(){
+  if(dirty && !confirm('You have unsaved changes. Reload from the sheet and discard them?'))return;
+  refreshData(true);
+}
+document.getElementById('sync-badge').style.cursor='pointer';
+document.getElementById('sync-badge').addEventListener('click',manualRefresh);
+document.getElementById('sync-bar').style.cursor='pointer';
+document.getElementById('sync-bar').addEventListener('click',manualRefresh);
 </script>
 </body>
 </html>
