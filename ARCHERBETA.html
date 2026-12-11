@@ -649,6 +649,12 @@ function buildSaveSheets(){
     Repairs:repData
   };
 }
+// {jobName: deductible} for the cost-sheet jobs that have one — mirrored into Front Page Column C on save
+function buildDeductibleMap(){
+  const map={};
+  getAllJobs().forEach(j=>{ if(j.fromSheet){ const c=jobContacts[j.id]; if(c&&c.deductible&&c.deductible.toString().trim())map[j.name]=c.deductible; } });
+  return map;
+}
 let lastSaveError='';
 // Write every tab, VERIFYING each one actually persisted. Prefers the fast batched action; if the
 // backend doesn't have it yet, falls back to verified per-tab saves so saving still works.
@@ -656,7 +662,7 @@ async function saveAll(){
   setSaveState('saving'); lastSaveError='';
   const sheets=buildSaveSheets();
   try{
-    const out=await apiPostJson({action:'saveAll',sheets});
+    const out=await apiPostJson({action:'saveAll',sheets,deductibles:buildDeductibleMap()});
     if(out&&out.ok){dirty=false;lastSync=new Date();setSaveState('saved');return true;}
     await saveTabsIndividually(sheets);
     dirty=false;lastSync=new Date();setSaveState('saved');return true;
