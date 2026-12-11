@@ -265,7 +265,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         <div class="field" style="margin-bottom:0"><label>Agent</label><input id="nj-agent" placeholder="Agent name" autocomplete="off"></div>
         <div class="field" style="margin-bottom:0"><label>Adjuster</label><input id="nj-adjuster" placeholder="Adjuster name" autocomplete="off"></div>
       </div>
-      <div class="field" style="margin-top:14px"><label>Claim #</label><input id="nj-claim" placeholder="e.g. CLM-123456" autocomplete="off"></div>
+      <div class="grid2" style="margin-top:14px">
+        <div class="field" style="margin-bottom:0"><label>Claim #</label><input id="nj-claim" placeholder="e.g. CLM-123456" autocomplete="off"></div>
+        <div class="field" style="margin-bottom:0"><label>Deductible</label><input id="nj-deductible" placeholder="e.g. $1,000" autocomplete="off"></div>
+      </div>
       <div class="field"><label>Initial Notes</label><textarea id="nj-notes" placeholder="Initial damage notes…"></textarea></div>
     </div>
     <div class="modal-footer">
@@ -547,7 +550,7 @@ async function refreshData(force){
       // Notes
       jobNotes={};(data.Notes||[]).forEach(r=>{if(r[0])jobNotes[r[0]]=r[1]||'';});
       // Contacts
-      jobContacts={};(data.Contacts||[]).forEach(r=>{if(r[0])jobContacts[r[0]]={name:r[1]||'',phone:r[2]||'',email:r[3]||'',address:r[4]||'',agent:r[5]||'',adjuster:r[6]||'',claim:r[7]||'',mailing:r[8]||''};});
+      jobContacts={};(data.Contacts||[]).forEach(r=>{if(r[0])jobContacts[r[0]]={name:r[1]||'',phone:r[2]||'',email:r[3]||'',address:r[4]||'',agent:r[5]||'',adjuster:r[6]||'',claim:r[7]||'',mailing:r[8]||'',deductible:r[9]||''};});
       // Checklists
       jobChecklists={};(data.Checklists||[]).forEach(r=>{if(!r[0])return;if(!jobChecklists[r[0]])jobChecklists[r[0]]=[];jobChecklists[r[0]].push({id:parseInt(r[1])||Date.now(),text:r[2]||'',done:r[3]==='TRUE'||r[3]===true||r[3]==='true'});});
       // Estimates
@@ -634,7 +637,7 @@ function buildSaveSheets(){
   return {
     Employees:[['id','name','role','phone'],...employees.map(e=>[e.id,e.name,e.role,e.phone])],
     Notes:[['jobId','notes'],...Object.entries(jobNotes).map(([k,v])=>[k,v])],
-    Contacts:[['jobId','name','phone','email','address','agent','adjuster','claim','mailing'],...Object.entries(jobContacts).map(([k,v])=>[k,v.name,v.phone,v.email,v.address,v.agent,v.adjuster||'',v.claim,v.mailing||''])],
+    Contacts:[['jobId','name','phone','email','address','agent','adjuster','claim','mailing','deductible'],...Object.entries(jobContacts).map(([k,v])=>[k,v.name,v.phone,v.email,v.address,v.agent,v.adjuster||'',v.claim,v.mailing||'',v.deductible||''])],
     Checklists:checkData,
     Estimates:estData,
     TimeEntries:[['id','emp','date','inTime','outTime','jobName','notes'],...timeEntries.map(e=>[e.id,e.emp,e.date,e.inTime,e.outTime,e.jobName,e.notes])],
@@ -943,7 +946,7 @@ function renderJobTab(tab){
 }
 
 function renderContactTab(j){
-  if(!jobContacts[j.id])jobContacts[j.id]={name:'',phone:'',email:'',address:'',agent:'',adjuster:'',claim:'',mailing:''};
+  if(!jobContacts[j.id])jobContacts[j.id]={name:'',phone:'',email:'',address:'',agent:'',adjuster:'',claim:'',mailing:'',deductible:''};
   const c=jobContacts[j.id];
   const body=document.getElementById('tab-body');
   body.innerHTML=`
@@ -975,6 +978,7 @@ function renderContactTab(j){
       <div class="field"><label>Agent Name</label><input id="ct-agent" placeholder="Insurance agent name" value="${c.agent}" oninput="saveContact()"></div>
       <div class="field"><label>Adjuster Name</label><input id="ct-adjuster" placeholder="Insurance adjuster name" value="${c.adjuster||''}" oninput="saveContact()"></div>
       <div class="field"><label>Claim Number</label><input id="ct-claim" placeholder="e.g. CLM-123456" value="${c.claim}" oninput="saveContact()"></div>
+      <div class="field"><label>Deductible</label><input id="ct-deductible" placeholder="e.g. $1,000" value="${c.deductible||''}" oninput="saveContact()"></div>
     </div>
     <div style="font-size:11px;color:var(--text3);text-align:right">Syncs to shared sheet automatically</div>`;
 }
@@ -1277,7 +1281,7 @@ async function pushLocalJob(){
 }
 function saveContact(){
   if(!activeJob)return;
-  if(!jobContacts[activeJob.id])jobContacts[activeJob.id]={name:'',phone:'',email:'',address:'',agent:'',adjuster:'',claim:'',mailing:''};
+  if(!jobContacts[activeJob.id])jobContacts[activeJob.id]={name:'',phone:'',email:'',address:'',agent:'',adjuster:'',claim:'',mailing:'',deductible:''};
   const c=jobContacts[activeJob.id];
   c.name=document.getElementById('ct-name').value;
   c.phone=document.getElementById('ct-phone').value;
@@ -1286,6 +1290,7 @@ function saveContact(){
   c.agent=document.getElementById('ct-agent').value;
   c.adjuster=document.getElementById('ct-adjuster').value;
   c.claim=document.getElementById('ct-claim').value;
+  const dd=document.getElementById('ct-deductible');if(dd)c.deductible=dd.value;
   const ml=document.getElementById('ct-mailing');if(ml)c.mailing=ml.value;
   scheduleSave();
 }
@@ -1656,7 +1661,7 @@ function deleteSchedEvent(id){
 // ── NEW JOB ──
 function openNewModal(){
   document.getElementById('nj-date').value=new Date().toISOString().split('T')[0];
-  ['nj-name','nj-notes','nj-ins','nj-phone','nj-email','nj-address','nj-agent','nj-adjuster','nj-claim'].forEach(id=>document.getElementById(id).value='');
+  ['nj-name','nj-notes','nj-ins','nj-phone','nj-email','nj-address','nj-agent','nj-adjuster','nj-claim','nj-deductible'].forEach(id=>document.getElementById(id).value='');
   populateSelects();
   document.getElementById('new-modal').classList.add('open');
 }
@@ -1676,6 +1681,7 @@ async function addJob(){
     agent:document.getElementById('nj-agent').value.trim(),
     adjuster:document.getElementById('nj-adjuster').value.trim(),
     claim:document.getElementById('nj-claim').value.trim(),
+    deductible:document.getElementById('nj-deductible').value.trim(),
     mailing:''
   };
   closeModal('new-modal');
