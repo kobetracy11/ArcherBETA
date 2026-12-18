@@ -1,4 +1,4 @@
-const CACHE = 'archer-v1';
+const CACHE = 'archer-2026-12-18';
 const ASSETS = ['./ARCHERBETA.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
