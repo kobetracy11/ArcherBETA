@@ -1759,6 +1759,17 @@ document.getElementById('sync-badge').style.cursor='pointer';
 document.getElementById('sync-badge').addEventListener('click',manualRefresh);
 document.getElementById('sync-bar').style.cursor='pointer';
 document.getElementById('sync-bar').addEventListener('click',manualRefresh);
+
+// Pull the latest job list when the app is reopened/brought to the foreground — READ ONLY.
+// Saving stays manual, and refreshData() bails out when there are unsaved changes, so this
+// never overwrites anything you're working on. It just makes jobs added in the cost sheet show up.
+let lastFocusPull=Date.now();
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible' && !dirty && Date.now()-lastFocusPull>5000){
+    lastFocusPull=Date.now();
+    refreshData();
+  }
+});
 </script>
 </body>
 </html>
