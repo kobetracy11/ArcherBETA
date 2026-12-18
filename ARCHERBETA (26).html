@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ARCHER">
+<title>ARCHER</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#ffffff;--bg2:#f5f5f4;--bg3:#eeece8;
+  --text:#1a1a1a;--text2:#6b6b6b;--text3:#9e9e9e;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
+  --blue:#185FA5;--blue-bg:#E6F1FB;
+  --green:#3B6D11;--green-bg:#EAF3DE;--green-border:#C0DD97;
+  --red:#993C1D;--red-bg:#FAECE7;--red-border:#F5C4B3;
+  --amber:#854F0B;--amber-bg:#FAEEDA;
+  --teal:#0F6E56;--teal-bg:#E1F5EE;
+  --radius:8px;--radius-lg:12px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;
+  --text:#f2f2f7;--text2:#aeaeb2;--text3:#6d6d72;
+  --border:rgba(255,255,255,0.12);--border2:rgba(255,255,255,0.22);
+  --blue:#4a9eff;--blue-bg:#0a2540;
+  --green:#7cc444;--green-bg:#1a2e0a;--green-border:#3b5c15;
+  --red:#ff6b47;--red-bg:#2e0e05;--red-border:#5c2010;
+  --amber:#f5a623;--amber-bg:#2e1e05;
+  --teal:#2ec4a0;--teal-bg:#0a2e25;
+}}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);min-height:100vh;padding-bottom:90px}
+.header{background:#000;border-bottom:0.5px solid rgba(255,255,255,0.14);padding:14px 16px 10px;position:sticky;top:0;z-index:40}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.logo{font-size:17px;font-weight:700;letter-spacing:2px;color:#fff}
+.logo span{font-size:10px;color:rgba(255,255,255,0.55);display:block;letter-spacing:1px;font-weight:400;margin-top:-2px}
+.sync-badge{font-size:10px;padding:3px 9px;border-radius:10px;font-weight:600;display:inline-flex;align-items:center;gap:3px}
+.sync-live{background:var(--green-bg);color:var(--green)}
+.sync-err{background:var(--red-bg);color:var(--red)}
+.sync-loading{background:var(--bg2);color:var(--text3)}
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filter-btn{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:0.5px solid var(--border);background:var(--bg);color:var(--text2);white-space:nowrap;flex-shrink:0}
+.filter-btn.active{background:var(--bg2);color:var(--text);border-color:var(--border2)}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;border:0.5px solid var(--border2);background:var(--bg);color:var(--text);text-decoration:none}
+.btn:active{opacity:0.7}
+.btn-primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-ghost{background:transparent;border-color:var(--border2);color:var(--text2)}
+.btn-green{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+.btn-red{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
+.btn-drive{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px 14px 4px}
+.metric{background:var(--bg);border-radius:var(--radius-lg);padding:12px 10px;text-align:center;border:0.5px solid var(--border)}
+.metric-val{font-size:28px;font-weight:700;line-height:1}
+.metric-label{font-size:10px;color:var(--text2);margin-top:3px;font-weight:500}
+.val-blue{color:var(--blue)}.val-green{color:var(--green)}
+.sync-bar{text-align:center;font-size:11px;color:var(--text3);padding:6px 14px 10px;display:flex;align-items:center;justify-content:center;gap:6px}
+.jobs-list{padding:0 14px;display:flex;flex-direction:column;gap:8px}
+.job-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:13px 14px;cursor:pointer}
+.job-card:active{opacity:0.75}
+.jrow{display:flex;align-items:center;gap:10px}
+.jicon{width:38px;height:38px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.i-water{background:var(--blue-bg);color:var(--blue)}
+.i-fire{background:var(--red-bg);color:var(--red)}
+.i-mold{background:var(--teal-bg);color:var(--teal)}
+.i-storm{background:var(--amber-bg);color:var(--amber)}
+.i-other{background:var(--bg2);color:var(--text2)}
+.jinfo{flex:1;min-width:0}
+.jname{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jmeta{font-size:11.5px;color:var(--text2);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.jright{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.pill{padding:3px 10px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+.pill-open{background:var(--blue-bg);color:var(--blue)}
+.pill-closed{background:var(--green-bg);color:var(--green)}
+.day-badge{font-size:11px;font-weight:500;color:var(--text2);background:var(--bg2);border:0.5px solid var(--border);padding:2px 8px;border-radius:6px;white-space:nowrap}
+.day-badge.hot{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:0.5px solid var(--border);display:flex;z-index:40;padding-bottom:env(safe-area-inset-bottom,10px)}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 4px 8px;cursor:pointer;color:var(--text3);font-size:10px;gap:3px;text-decoration:none;font-weight:500}
+.bnav-item.active{color:var(--blue)}
+.bnav-item i{font-size:22px}
+.sheet-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:50;align-items:flex-end}
+.sheet-overlay.open{display:flex}
+.sheet{background:var(--bg);border-radius:22px 22px 0 0;width:100%;height:96vh;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom,16px)}
+.sheet-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:12px auto 10px}
+.sheet-header{padding:0 18px 12px;border-bottom:0.5px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between}
+.sheet-title{font-size:18px;font-weight:700;color:var(--text)}
+.sheet-sub{font-size:12px;color:var(--text2);margin-top:3px}
+.sheet-close{font-size:24px;color:var(--text3);cursor:pointer;padding-left:12px;flex-shrink:0;line-height:1}
+.job-tabs{display:flex;overflow-x:auto;border-bottom:0.5px solid var(--border);padding:0 18px;scrollbar-width:none}
+.job-tabs::-webkit-scrollbar{display:none}
+.job-tab{padding:10px 14px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;flex-shrink:0}
+.job-tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-body{padding:18px}
+.ssec{margin-bottom:20px}
+.ssec-title{font-size:10px;color:var(--text3);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:10px;font-weight:600}
+.big-num{font-size:52px;font-weight:700;color:var(--text);line-height:1}
+.big-label{font-size:13px;color:var(--text2);margin-top:4px}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:0.5px solid var(--border)}
+.srow:last-child{border-bottom:none}
+.srow-label{font-size:13px;color:var(--text2)}
+.srow-val{font-size:13px;font-weight:600;color:var(--text);text-align:right;max-width:65%}
+.drive-strip{display:flex;align-items:center;gap:10px;background:var(--green-bg);border:0.5px solid var(--green-border);border-radius:var(--radius);padding:12px 14px;margin-top:8px}
+.notes-area{width:100%;min-height:160px;padding:12px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:15px;font-family:inherit;resize:none;line-height:1.6}
+.check-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border)}
+.check-item:last-child{border-bottom:none}
+.check-box{width:22px;height:22px;border-radius:6px;border:2px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--bg)}
+.check-box.done{background:var(--blue);border-color:var(--blue);color:#fff}
+.check-text{flex:1;font-size:14px;color:var(--text)}
+.check-text.done{text-decoration:line-through;color:var(--text3)}
+.check-del{font-size:18px;color:var(--text3);cursor:pointer;padding:4px;flex-shrink:0}
+.check-input-row{display:flex;gap:8px;margin-top:12px}
+.check-input-row input{flex:1;padding:11px 13px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:15px;font-family:inherit}
+.est-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border)}
+.est-item:last-child{border-bottom:none}
+.est-icon{width:36px;height:36px;border-radius:var(--radius);background:var(--red-bg);color:var(--red);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.tc-employee{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:14px;margin-bottom:10px}
+.tc-emp-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tc-emp-name{font-size:15px;font-weight:700;color:var(--text)}
+.tc-emp-hours{font-size:13px;color:var(--text2)}
+.tc-entry{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--border);font-size:13px}
+.tc-entry:last-child{border-bottom:none}
+.tc-total{font-size:13px;font-weight:700;color:var(--blue);margin-top:8px;text-align:right}
+.emp-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.emp-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0}
+.emp-name{font-size:15px;font-weight:600;color:var(--text)}
+.emp-role{font-size:12px;color:var(--text2);margin-top:2px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:60;align-items:flex-end}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg);border-radius:22px 22px 0 0;width:100%;max-height:92vh;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom,16px)}
+.modal-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:12px auto 0}
+.modal-header{padding:14px 18px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:18px;font-weight:700}
+.modal-body{padding:18px}
+.field{margin-bottom:14px}
+.field label{font-size:12px;color:var(--text2);display:block;margin-bottom:5px;font-weight:600}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:16px;font-family:inherit;-webkit-appearance:none;appearance:none}
+.field textarea{resize:none;height:80px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.modal-footer{padding:12px 18px;border-top:0.5px solid var(--border);display:flex;gap:10px}
+.modal-footer .btn{flex:1;justify-content:center;padding:12px}
+.info-box{background:var(--blue-bg);border-radius:var(--radius);padding:10px 13px;font-size:12px;color:var(--blue);margin-bottom:14px}
+.page-inner{padding:14px}
+.page-title{font-size:18px;font-weight:700;color:var(--text);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.cal-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:14px;margin-bottom:12px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-month{font-size:16px;font-weight:700;color:var(--text)}
+.cal-nav{display:flex;gap:6px;align-items:center}
+.cal-nav-btn{width:32px;height:32px;border-radius:8px;border:0.5px solid var(--border);background:var(--bg2);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px}
+.cal-today-btn{padding:6px 12px;border-radius:8px;border:0.5px solid var(--border);background:var(--bg2);color:var(--blue);cursor:pointer;font-size:12px;font-weight:600;font-family:inherit}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-dow{text-align:center;font-size:10px;font-weight:600;color:var(--text3);padding:4px 0;text-transform:uppercase}
+.cal-day{aspect-ratio:1;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;cursor:pointer;border:1.5px solid transparent;color:var(--text)}
+.cal-day.other{opacity:0.35}
+.cal-day.today{border-color:var(--blue);font-weight:700}
+.cal-day.selected{background:var(--blue);color:#fff}
+.cal-dots{display:flex;gap:2px;height:5px}
+.cal-dot{width:5px;height:5px;border-radius:50%}
+.cal-dot.ev{background:transparent !important;border:1.5px solid var(--text2);width:6px;height:6px}
+.cal-day.selected .cal-dot.ev{border-color:#fff}
+.cal-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;padding-top:10px;border-top:0.5px solid var(--border)}
+.cal-legend span{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--text2);font-weight:500}
+.saving-toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 18px;border-radius:20px;font-size:12px;font-weight:500;z-index:999;opacity:0;transition:opacity 0.3s;pointer-events:none}
+.saving-toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">ARCHER <span>RESTORATION</span></div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="sync-badge sync-loading" id="sync-badge"><i class="ti ti-refresh" style="font-size:11px"></i>Syncing</span>
+      <button class="btn" id="save-btn" onclick="saveNow()" style="padding:6px 10px;font-size:12px"><i class="ti ti-check"></i>Saved</button>
+      <a class="btn btn-drive" href="https://drive.google.com/drive/u/0/folders/1ZAtp4mCnBoc8yV6KUVkbitL0RAWI0Dyl" target="_blank" style="padding:6px 10px;font-size:12px">
+        <i class="ti ti-brand-google-drive"></i>Receipts
+      </a>
+    </div>
+  </div>
+  <div class="filters" id="job-filters">
+    <button class="filter-btn active" onclick="setFilter('open',this)">Open</button>
+    <button class="filter-btn" onclick="setFilter('urgent',this)" id="filter-urgent">Urgent</button>
+    <button class="filter-btn" onclick="setFilter('closed',this)">Closed</button>
+    <button class="filter-btn" onclick="setFilter('all',this)">All Jobs</button>
+  </div>
+</div>
+
+<div id="view-jobs">
+  <div class="metrics" id="metrics">
+    <div class="metric"><div class="metric-val val-blue">—</div><div class="metric-label">Open</div></div>
+    <div class="metric"><div class="metric-val val-green">—</div><div class="metric-label">Closed</div></div>
+    <div class="metric"><div class="metric-val">—</div><div class="metric-label">Total</div></div>
+  </div>
+  <div class="sync-bar" id="sync-bar"><i class="ti ti-loader" style="font-size:13px"></i> Connecting…</div>
+  <div id="list-wrap"></div>
+</div>
+
+<div id="view-timecard" style="display:none"><div class="page-inner" id="tc-content"></div></div>
+<div id="view-employees" style="display:none">
+  <div class="page-inner">
+    <div class="page-title">Employees <button class="btn btn-primary" onclick="openAddEmpModal()"><i class="ti ti-plus"></i>Add</button></div>
+    <div id="emp-list"></div>
+  </div>
+</div>
+
+<div id="view-schedule" style="display:none"><div class="page-inner" id="sched-content"></div></div>
+<div id="view-equipment" style="display:none"><div class="page-inner" id="equip-content"></div></div>
+
+<div class="bottomnav">
+  <div class="bnav-item active" id="nav-jobs" onclick="showView('jobs',this)"><i class="ti ti-clipboard-list"></i>Jobs</div>
+  <div class="bnav-item" onclick="showView('schedule',this)"><i class="ti ti-calendar"></i>Schedule</div>
+  <div class="bnav-item" onclick="showView('equipment',this)"><i class="ti ti-packages"></i>Equip</div>
+  <div class="bnav-item" onclick="showView('timecard',this)"><i class="ti ti-clock"></i>Time</div>
+  <div class="bnav-item" onclick="showView('employees',this)"><i class="ti ti-users"></i>Crew</div>
+  <div class="bnav-item" onclick="openNewModal()"><i class="ti ti-circle-plus"></i>New</div>
+</div>
+
+<div class="sheet-overlay" id="sheet-overlay" onclick="sheetOutside(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div><div class="sheet-title" id="sheet-title"></div><div class="sheet-sub" id="sheet-sub"></div></div>
+      <span class="sheet-close" onclick="closeSheet()"><i class="ti ti-x"></i></span>
+    </div>
+    <div class="job-tabs">
+      <div class="job-tab active" onclick="switchJobTab('overview',this)">Overview</div>
+      <div class="job-tab" onclick="switchJobTab('contact',this)">Contact</div>
+      <div class="job-tab" onclick="switchJobTab('tasks',this)">Tasks</div>
+      <div class="job-tab" onclick="switchJobTab('photos',this)">Photos</div>
+      <div class="job-tab" onclick="switchJobTab('notes',this)">Notes</div>
+      <div class="job-tab" onclick="switchJobTab('estimates',this)">Estimates</div>
+    </div>
+    <div class="tab-body" id="tab-body"></div>
+  </div>
+</div>
+
+<!-- New Job Modal -->
+<div class="modal-overlay" id="new-modal" onclick="if(event.target===this)closeModal('new-modal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><span class="modal-title">New Job</span><span style="font-size:24px;color:var(--text3);cursor:pointer" onclick="closeModal('new-modal')"><i class="ti ti-x"></i></span></div>
+    <div class="modal-body">
+      <div class="info-box"><i class="ti ti-table-plus" style="font-size:14px;vertical-align:-2px"></i> New jobs are added to the Job Cost Sheet automatically — name goes to Column B, start date to Column M.</div>
+      <div class="field"><label>Customer / Job name</label><input id="nj-name" placeholder="Full name or company" autocomplete="off"></div>
+      <div class="grid2">
+        <div class="field" style="margin-bottom:0"><label>Phone</label><input id="nj-phone" type="tel" placeholder="208-555-1234" autocomplete="off"></div>
+        <div class="field" style="margin-bottom:0"><label>Email</label><input id="nj-email" type="email" placeholder="name@email.com" autocomplete="off"></div>
+      </div>
+      <div class="field" style="margin-top:14px"><label>Property Address</label><input id="nj-address" placeholder="Property address" autocomplete="off"></div>
+      <div class="grid2">
+        <div class="field" style="margin-bottom:0"><label>Start date</label><input id="nj-date" type="date"></div>
+        <div class="field" style="margin-bottom:0"><label>Job type</label>
+          <select id="nj-type"><option value="water">Water Damage</option><option value="fire">Fire Damage</option><option value="mold">Mold Remediation</option><option value="storm">Storm Damage</option><option value="other">Other</option></select>
+        </div>
+      </div>
+      <div class="grid2" style="margin-top:14px">
+        <div class="field" style="margin-bottom:0"><label>Assign crew</label><select id="nj-crew"></select></div>
+        <div class="field" style="margin-bottom:0"><label>Insurance #</label><input id="nj-ins" placeholder="Optional" autocomplete="off"></div>
+      </div>
+      <div class="grid2" style="margin-top:14px">
+        <div class="field" style="margin-bottom:0"><label>Agent</label><input id="nj-agent" placeholder="Agent name" autocomplete="off"></div>
+        <div class="field" style="margin-bottom:0"><label>Adjuster</label><input id="nj-adjuster" placeholder="Adjuster name" autocomplete="off"></div>
+      </div>
+      <div class="grid2" style="margin-top:14px">
+        <div class="field" style="margin-bottom:0"><label>Claim #</label><input id="nj-claim" placeholder="e.g. CLM-123456" autocomplete="off"></div>
+        <div class="field" style="margin-bottom:0"><label>Deductible</label><input id="nj-deductible" placeholder="e.g. $1,000" autocomplete="off"></div>
+      </div>
+      <div class="field"><label>Initial Notes</label><textarea id="nj-notes" placeholder="Initial damage notes…"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('new-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addJob()"><i class="ti ti-check"></i>Add Job</button>
+    </div>
+  </div>
+</div>
+
+<!-- Check Out Equipment Modal -->
+<div class="modal-overlay" id="checkout-modal" onclick="if(event.target===this)closeModal('checkout-modal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><span class="modal-title">Check Out Equipment</span><span style="font-size:24px;color:var(--text3);cursor:pointer" onclick="closeModal('checkout-modal')"><i class="ti ti-x"></i></span></div>
+    <div class="modal-body">
+      <div class="field"><label>Equipment</label><select id="co-type"></select></div>
+      <div class="grid2" style="margin-top:14px">
+        <div class="field" style="margin-bottom:0"><label>Quantity</label><input id="co-qty" type="number" min="1" value="1"></div>
+        <div class="field" style="margin-bottom:0"><label>Date out</label><input id="co-date" type="date"></div>
+      </div>
+      <div class="field" style="margin-top:14px"><label>To job</label><select id="co-job"></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('checkout-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmCheckout()"><i class="ti ti-arrow-right"></i>Check Out</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Equipment Type Modal -->
+<div class="modal-overlay" id="add-equip-modal" onclick="if(event.target===this)closeModal('add-equip-modal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><span class="modal-title">Add Equipment Type</span><span style="font-size:24px;color:var(--text3);cursor:pointer" onclick="closeModal('add-equip-modal')"><i class="ti ti-x"></i></span></div>
+    <div class="modal-body">
+      <div class="field"><label>Type name</label><input id="aet-name" placeholder="e.g. Air Mover" autocomplete="off"></div>
+      <div class="field" style="margin-top:14px"><label>How many owned</label><input id="aet-total" type="number" min="0" value="1"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('add-equip-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addEquipType()"><i class="ti ti-check"></i>Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Needs Scheduling board (company-wide sub-work bottlenecks) -->
+<div class="modal-overlay" id="sched-board-modal" onclick="if(event.target===this)closeModal('sched-board-modal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <span><span class="modal-title"><i class="ti ti-calendar-exclamation" style="font-size:18px;vertical-align:-2px;color:var(--amber)"></i> Needs Scheduling</span><div id="sched-board-sub" style="font-size:11px;color:var(--text2);margin-top:2px"></div></span>
+      <span style="font-size:24px;color:var(--text3);cursor:pointer" onclick="closeModal('sched-board-modal')"><i class="ti ti-x"></i></span>
+    </div>
+    <div class="modal-body">
+      <div class="info-box" style="margin-bottom:12px"><i class="ti ti-info-circle" style="font-size:14px;vertical-align:-2px"></i> Sub work (carpet, countertops, tile & more) across all open jobs that still needs a date. Set one here and it drops off the list and lands on the calendar.</div>
+      <div id="sched-board-body"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="closeModal('sched-board-modal')">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Employee Modal -->
+<div class="modal-overlay" id="emp-modal" onclick="if(event.target===this)closeModal('emp-modal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><span class="modal-title">Add Employee</span><span style="font-size:24px;color:var(--text3);cursor:pointer" onclick="closeModal('emp-modal')"><i class="ti ti-x"></i></span></div>
+    <div class="modal-body">
+      <div class="field"><label>Full name</label><input id="emp-name" placeholder="e.g. John Smith" autocomplete="off"></div>
+      <div class="field"><label>Role / Title</label><input id="emp-role" placeholder="e.g. Crew Lead, Technician" autocomplete="off"></div>
+      <div class="field"><label>Phone (optional)</label><input id="emp-phone" placeholder="e.g. 208-555-1234" type="tel"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('emp-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addEmployee()"><i class="ti ti-check"></i>Add Employee</button>
+    </div>
+  </div>
+</div>
+
+<!-- Clock Modal -->
+<div class="modal-overlay" id="clock-modal" onclick="if(event.target===this)closeModal('clock-modal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><span class="modal-title">Log Time Entry</span><span style="font-size:24px;color:var(--text3);cursor:pointer" onclick="closeModal('clock-modal')"><i class="ti ti-x"></i></span></div>
+    <div class="modal-body">
+      <div class="field"><label>Employee</label><select id="ck-emp"></select></div>
+      <div class="grid2">
+        <div class="field" style="margin-bottom:0"><label>Date</label><input id="ck-date" type="date"></div>
+        <div class="field" style="margin-bottom:0"><label>Time in</label><input id="ck-in" type="time"></div>
+      </div>
+      <div class="field" style="margin-top:14px"><label>Time out</label><input id="ck-out" type="time"></div>
+      <div class="field"><label>Job (optional)</label><select id="ck-job"><option value="">— No specific job —</option></select></div>
+      <div class="field"><label>Notes</label><input id="ck-notes" placeholder="Optional note…" autocomplete="off"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('clock-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitClock()"><i class="ti ti-clock"></i>Save Entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- Schedule Event Modal -->
+<div class="modal-overlay" id="event-modal" onclick="if(event.target===this)closeModal('event-modal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><span class="modal-title">Schedule Item</span><span style="font-size:24px;color:var(--text3);cursor:pointer" onclick="closeModal('event-modal')"><i class="ti ti-x"></i></span></div>
+    <div class="modal-body">
+      <div class="field"><label>What</label><input id="ev-title" placeholder="e.g. Moisture check, Pull equipment, Adjuster meeting" autocomplete="off"></div>
+      <div class="grid2">
+        <div class="field" style="margin-bottom:0"><label>Date</label><input id="ev-date" type="date"></div>
+        <div class="field" style="margin-bottom:0"><label>Time (optional)</label><input id="ev-time" type="time"></div>
+      </div>
+      <div class="field" style="margin-top:14px"><label>Job (optional)</label><select id="ev-job"><option value="">— No specific job —</option></select></div>
+      <div class="field"><label>Notes</label><input id="ev-notes" placeholder="Optional note…" autocomplete="off"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('event-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addSchedEvent()"><i class="ti ti-calendar-plus"></i>Schedule</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Room Modal -->
+<div class="modal-overlay" id="add-room-modal" onclick="if(event.target===this)closeModal('add-room-modal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><span class="modal-title">Add Section</span><span style="font-size:24px;color:var(--text3);cursor:pointer" onclick="closeModal('add-room-modal')"><i class="ti ti-x"></i></span></div>
+    <div class="modal-body">
+      <div class="info-box"><i class="ti ti-info-circle" style="font-size:14px;vertical-align:-2px"></i> Pick a category and type — its standard repair tasks fill in automatically. You can add or remove tasks after.</div>
+      <div class="field"><label>Category</label>
+        <select id="ar-cat" onchange="arCatChange()"></select>
+      </div>
+      <div class="field"><label>Type</label>
+        <select id="ar-type"></select>
+      </div>
+      <div class="field" id="ar-custom-wrap" style="display:none"><label>Custom name</label><input id="ar-custom" placeholder="e.g. Mud Room" autocomplete="off"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('add-room-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addRoomConfirm()"><i class="ti ti-check"></i>Add Section</button>
+    </div>
+  </div>
+</div>
+
+<div class="saving-toast" id="saving-toast">Saving…</div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxHSXxndxt2qUlU1vCw4GbxaszHKZsf9tvaPvZEx-ArRiQjq_qdu4Rs7XiR2Ne1Wia0/exec';
+const DRIVE  = 'https://drive.google.com/drive/u/0/folders/1ZAtp4mCnBoc8yV6KUVkbitL0RAWI0Dyl';
+const PHOTOS = 'https://drive.google.com/drive/u/0/folders/1kFpeUpQHp_sjDSkk2ueWw7nCTnNKdCpS';
+const TODAY  = new Date(); TODAY.setHours(0,0,0,0);
+
+const typeIcon  = {water:'ti-droplet',fire:'ti-flame',mold:'ti-leaf',storm:'ti-cloud-storm',other:'ti-tool'};
+const typeCls   = {water:'i-water',fire:'i-fire',mold:'i-mold',storm:'i-storm',other:'i-other'};
+const typeLabel = {water:'Water Damage',fire:'Fire Damage',mold:'Mold Remediation',storm:'Storm Damage',other:'Other'};
+const APP_VERSION = '2026-12-18';
+try{console.log('ARCHER build',APP_VERSION);}catch(e){}
+
+// ── STATE ──
+let sheetJobs=[], localJobs=[], currentFilter='open', activeJob=null;
+let jobNotes={}, jobChecklists={}, jobEstimates={}, jobContacts={}, jobTypes={}, jobMeta={}, jobFolders={};
+let schedItems=[], evNextId=1;
+let templates=[]; // [{category, task, offset, anchor}]
+let roomTemplates=[]; // [{room, task, order}] — master repair tasks per room
+let jobRepairs={};    // jobId -> [{id, room, task, done, date, order}]
+let repairNextId=1;
+let calY=new Date().getFullYear(), calM=new Date().getMonth(), calSel=null;
+let employees=[], timeEntries=[];
+let equipment=[];     // [{type, total}]  — inventory owned
+let checkouts=[];     // [{id, type, qty, jobId, jobName, out, inDate}]  — inDate==='' means still out
+let coNextId=1;
+const DEFAULT_EQUIP=[{type:'Fan',total:0},{type:'Dehumidifier',total:0},{type:'Air Scrubber',total:0},{type:'Ozone',total:0},{type:'Fogger',total:0}];
+let nextId=10000, empNextId=1, tcNextId=1;
+let lastSync=null, saveTimer=null;
+
+// ── HELPERS ──
+function guessType(n){n=n.toLowerCase();if(n.includes('roof')||n.includes('hail')||n.includes('storm'))return 'storm';if(n.includes('fire')||n.includes('smoke')||n.includes('lunchroom'))return 'fire';if(n.includes('mold'))return 'mold';return 'water';}
+function daysBetween(a,b){return Math.max(0,Math.round(Math.abs(new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5));}
+function daysOpen(s){if(!s)return null;return Math.max(0,Math.round((TODAY-new Date(s+'T00:00:00'))/864e5));}
+function fmtDate(s){if(!s)return '—';try{return new Date(s+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}catch(e){return s;}}
+function fmtTime(t){if(!t)return '—';try{const[h,m]=t.split(':');const hh=parseInt(h);return(hh%12||12)+':'+m+(hh>=12?' PM':' AM');}catch(e){return t;}}
+function calcHours(i,o){if(!i||!o)return null;const[ih,im]=i.split(':').map(Number);const[oh,om]=o.split(':').map(Number);const mins=(oh*60+om)-(ih*60+im);return mins>0?(mins/60).toFixed(1):null;}
+function timeAgo(d){if(!d)return '';const m=Math.round((new Date()-d)/60000);if(m<1)return 'just now';if(m<60)return m+'m ago';return Math.round(m/60)+'h ago';}
+// Google Sheets turns 'yyyy-MM-dd' / 'HH:MM' strings into real date/time values, so on read-back they
+// come back as full timestamps. These pull them back to clean strings so schedule items stay put.
+function toDateStr(v){
+  if(v===''||v==null)return '';
+  if(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v))return v;
+  const d=new Date(v); if(isNaN(d.getTime()))return (typeof v==='string'?v:'');
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function toTimeStr(v){
+  if(v===''||v==null)return '';
+  if(typeof v==='string'&&/^\d{1,2}:\d{2}/.test(v))return v.slice(0,5);
+  const d=new Date(v); if(isNaN(d.getTime()))return (typeof v==='string'?v:'');
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+function initials(n){return n.split(' ').map(w=>w[0]).join('').toUpperCase().substring(0,2);}
+function avatarBg(n){const c=['#E6F1FB','#E1F5EE','#FAEEDA','#FAECE7','#EAF3DE'];return c[n.charCodeAt(0)%c.length];}
+function avatarFg(n){const c=['#185FA5','#0F6E56','#854F0B','#993C1D','#3B6D11'];return c[n.charCodeAt(0)%c.length];}
+function setSyncBadge(s){const b=document.getElementById('sync-badge');b.className='sync-badge';if(s==='live'){b.classList.add('sync-live');b.innerHTML='<i class="ti ti-refresh" style="font-size:11px"></i> Refresh';}if(s==='error'){b.classList.add('sync-err');b.innerHTML='<i class="ti ti-alert-circle" style="font-size:11px"></i> Offline';}if(s==='loading'){b.classList.add('sync-loading');b.innerHTML='<i class="ti ti-loader" style="font-size:11px"></i> Loading';}}
+function showToast(msg){const t=document.getElementById('saving-toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+
+// ── API CALLS ──
+async function apiGet(action){
+  const res=await fetch(SCRIPT_URL+'?action='+action,{method:'GET',mode:'cors'});
+  return await res.json();
+}
+async function apiPost(sheet,data){
+  await fetch(SCRIPT_URL,{method:'POST',mode:'cors',body:JSON.stringify({action:'save',sheet,data})});
+}
+async function apiPostJson(payload){
+  const res=await fetch(SCRIPT_URL,{method:'POST',mode:'cors',body:JSON.stringify(payload)});
+  return await res.json();
+}
+
+// ── LOAD FROM SHEET ──
+// ── LOCAL CACHE (instant load) ──
+function saveCache(){
+  try{
+    localStorage.setItem('archer_cache', JSON.stringify({
+      sheetJobs, localJobs, jobNotes, jobChecklists, jobEstimates, jobContacts, jobMeta, jobTypes, jobFolders,
+      employees, timeEntries, schedItems, templates, roomTemplates, jobRepairs,
+      equipment, checkouts, coNextId,
+      nextId, empNextId, tcNextId, evNextId, ts: Date.now()
+    }));
+  }catch(e){}
+}
+function loadCache(){
+  try{
+    const c=JSON.parse(localStorage.getItem('archer_cache'));
+    if(!c)return false;
+    sheetJobs=c.sheetJobs||[]; localJobs=c.localJobs||[];
+    jobNotes=c.jobNotes||{}; jobChecklists=c.jobChecklists||{}; jobEstimates=c.jobEstimates||{};
+    jobContacts=c.jobContacts||{}; jobMeta=c.jobMeta||{}; jobTypes=c.jobTypes||jobTypes||{}; jobFolders=c.jobFolders||{};
+    employees=c.employees||[]; timeEntries=c.timeEntries||[]; schedItems=c.schedItems||[]; templates=c.templates||[]; roomTemplates=c.roomTemplates||[]; jobRepairs=c.jobRepairs||{};
+    nextId=c.nextId||nextId; empNextId=c.empNextId||empNextId; tcNextId=c.tcNextId||tcNextId; evNextId=c.evNextId||evNextId;
+    equipment=(c.equipment&&c.equipment.length)?c.equipment:DEFAULT_EQUIP.slice(); checkouts=c.checkouts||[]; coNextId=c.coNextId||coNextId;
+    mergeChecklistsIntoTasks();
+    return (sheetJobs.length>0 || localJobs.length>0);
+  }catch(e){return false;}
+}
+
+// Fold any legacy checklist items into the unified Tasks model, under a "General" section
+function mergeChecklistsIntoTasks(){
+  Object.keys(jobChecklists||{}).forEach(function(jid){
+    if(!jobRepairs[jid])jobRepairs[jid]=[];
+    jobChecklists[jid].forEach(function(c,i){
+      if(!jobRepairs[jid].some(function(t){return t.id===c.id;}))
+        jobRepairs[jid].push({room:'General',id:c.id,task:c.text,done:!!c.done,date:c.date||'',order:1000+i,sub:false});
+    });
+  });
+  jobChecklists={};
+}
+
+async function refreshData(force){
+  // Never let a background sync overwrite changes that haven't been saved yet
+  if(dirty && !force){
+    setSyncBadge('live');
+    document.getElementById('sync-bar').innerHTML='<i class="ti ti-device-floppy" style="font-size:13px;color:var(--blue)"></i> Unsaved changes — tap Save';
+    return;
+  }
+  // Keep whatever is already on screen; just show a quiet background-updating note
+  setSyncBadge('loading');
+  if(lastSync){
+    document.getElementById('sync-bar').innerHTML='<i class="ti ti-refresh" style="font-size:13px"></i> Updating…';
+  }else{
+    document.getElementById('sync-bar').innerHTML='<i class="ti ti-loader" style="font-size:13px"></i> Syncing…';
+  }
+  try{
+    // Load both calls in parallel to cut the wait roughly in half
+    const [jobs, data] = await Promise.all([apiGet('getJobs'), apiGet('getData')]);
+    if(Array.isArray(jobs)){
+      sheetJobs=jobs.filter(r=>r&&r.name).map((r,i)=>({id:i+1,name:r.name.trim(),q:r.quarter||'',type:jobTypes[i+1]||guessType(r.name),crew:'',start:r.start||'',closed:r.closed,closeDate:r.closeDate||'',fromSheet:true}));
+    }
+    if(data && !data.error){
+      // Employees
+      employees=(data.Employees||[]).map(r=>({id:parseInt(r[0])||Date.now(),name:r[1]||'',role:r[2]||'',phone:r[3]||''})).filter(e=>e.name);
+      empNextId=employees.length>0?Math.max(...employees.map(e=>e.id))+1:1;
+      // Notes
+      jobNotes={};(data.Notes||[]).forEach(r=>{if(r[0])jobNotes[r[0]]=r[1]||'';});
+      // Contacts
+      jobContacts={};(data.Contacts||[]).forEach(r=>{if(r[0])jobContacts[r[0]]={name:r[1]||'',phone:r[2]||'',email:r[3]||'',address:r[4]||'',agent:r[5]||'',adjuster:r[6]||'',claim:r[7]||'',mailing:r[8]||'',deductible:r[9]||''};});
+      // Checklists
+      jobChecklists={};(data.Checklists||[]).forEach(r=>{if(!r[0])return;if(!jobChecklists[r[0]])jobChecklists[r[0]]=[];jobChecklists[r[0]].push({id:parseInt(r[1])||Date.now(),text:r[2]||'',done:r[3]==='TRUE'||r[3]===true||r[3]==='true'});});
+      // Estimates
+      jobEstimates={};(data.Estimates||[]).forEach(r=>{if(!r[0])return;if(!jobEstimates[r[0]])jobEstimates[r[0]]=[];jobEstimates[r[0]].push({id:r[1]||'e'+Date.now(),name:r[2]||'',url:r[3]||'',date:r[4]||''});});
+      // Time entries
+      timeEntries=(data.TimeEntries||[]).map(r=>({id:parseInt(r[0])||Date.now(),emp:r[1]||'',date:r[2]||'',inTime:r[3]||'',outTime:r[4]||'',jobName:r[5]||'',notes:r[6]||''}));
+      tcNextId=timeEntries.length>0?Math.max(...timeEntries.map(e=>e.id))+1:1;
+      // Local jobs
+      localJobs=(data.LocalJobs||[]).map(r=>({id:parseInt(r[0]),name:r[1]||'',type:r[2]||'other',crew:r[3]||'',q:r[4]||'',start:r[5]||'',closed:r[6]==='TRUE'||r[6]===true||r[6]==='true',closeDate:r[7]||'',ins:r[8]||'',fromSheet:false})).filter(j=>j.name);
+      nextId=localJobs.length>0?Math.max(...localJobs.map(j=>j.id))+1:10000;
+      // Job meta (type/crew/insurance for sheet jobs — syncs across devices)
+      jobMeta={};(data.JobMeta||[]).forEach(r=>{if(r[0])jobMeta[r[0]]={type:r[1]||'',crew:r[2]||'',ins:r[3]||'',priority:r[4]||'',asbestos:(r[5]===true||(r[5]||'').toString().trim().toUpperCase()==='TRUE')};});
+      // Photo folder links keyed by job name (synced from Drive)
+      jobFolders={};(data.Folders||[]).forEach(r=>{if(r[0])jobFolders[r[0].toString().trim()]=r[1]||'';});
+      sheetJobs.forEach(j=>{const m=jobMeta[j.id];if(!m)return;if(m.type&&!jobTypes[j.id])j.type=m.type;if(m.crew)j.crew=m.crew;if(m.ins)j.ins=m.ins;if(m.priority)j.priority=m.priority;if(m.asbestos)j.asbestos=true;});
+      // Scheduled items
+      schedItems=(data.Schedule||[]).map(r=>({id:parseInt(r[0])||Date.now(),date:toDateStr(r[1]),time:toTimeStr(r[2]),title:r[3]||'',jobName:r[4]||'',notes:r[5]||''})).filter(e=>e.date&&e.title);
+      evNextId=schedItems.length>0?Math.max(...schedItems.map(e=>e.id))+1:1;
+      // Equipment inventory + checkouts
+      const eq=(data.Equipment||[]).map(r=>({type:(r[0]||'').toString().trim(),total:parseInt(r[1])||0})).filter(e=>e.type);
+      equipment=eq.length?eq:DEFAULT_EQUIP.slice();
+      checkouts=(data.Checkouts||[]).map(r=>({id:parseInt(r[0])||Date.now(),type:(r[1]||'').toString().trim(),qty:parseInt(r[2])||0,jobId:r[3]||'',jobName:r[4]||'',out:r[5]||'',inDate:r[6]||''})).filter(c=>c.type&&c.qty>0);
+      coNextId=checkouts.length>0?Math.max(...checkouts.map(c=>c.id))+1:1;
+      // Quick-schedule templates (editable in the Templates tab of the sheet)
+      templates=(data.Templates||[]).map(r=>({category:(r[0]||'').toString().trim(),task:(r[1]||'').toString().trim(),offset:parseInt(r[2])||0,anchor:(r[3]||'today').toString().trim().toLowerCase()})).filter(t=>t.category&&t.task);
+      // Room repair templates (master, editable in RoomTemplates tab)
+      roomTemplates=(data.RoomTemplates||[]).map(r=>({category:(r[0]||'').toString().trim(),type:(r[1]||'').toString().trim(),task:(r[2]||'').toString().trim(),order:parseInt(r[3])||0,sub:(r[4]===true||(r[4]||'').toString().trim().toUpperCase()==='TRUE'||(r[4]||'').toString().trim().toLowerCase()==='x')})).filter(t=>t.category&&t.type&&t.task);
+      // Per-job repair tasks (Repairs tab: jobId,room,id,task,done,date,order)
+      jobRepairs={};(data.Repairs||[]).forEach(r=>{if(!r[0])return;const jid=r[0];if(!jobRepairs[jid])jobRepairs[jid]=[];jobRepairs[jid].push({room:(r[1]||'').toString().trim(),id:parseInt(r[2])||Date.now(),task:(r[3]||'').toString().trim(),done:r[4]==='TRUE'||r[4]===true||r[4]==='true',date:toDateStr(r[5]),order:parseInt(r[6])||0,sub:(r[7]===true||(r[7]||'').toString().trim().toUpperCase()==='TRUE'||(r[7]||'').toString().trim().toLowerCase()==='true')});});
+      mergeChecklistsIntoTasks();
+      var _allRep=[];Object.values(jobRepairs).forEach(a=>a.forEach(t=>_allRep.push(t.id)));
+      repairNextId=_allRep.length>0?Math.max.apply(null,_allRep)+1:1;
+    }
+    lastSync=new Date();
+    setSyncBadge('live');
+    document.getElementById('sync-bar').innerHTML='<i class="ti ti-circle-check" style="font-size:13px;color:var(--green)"></i> Loaded from sheet · '+timeAgo(lastSync)+' · tap to refresh';
+    populateSelects();
+    saveCache();
+  }catch(e){
+    setSyncBadge('error');
+    document.getElementById('sync-bar').innerHTML='<i class="ti ti-alert-circle" style="font-size:13px;color:var(--red)"></i> Could not sync — tap Refresh to try again';
+  }
+  renderJobs();
+  if(document.getElementById('view-schedule').style.display!=='none')renderSchedule();
+}
+
+// ── SAVE TO SHEET ──
+let dirty=false;
+function setSaveState(state){
+  const b=document.getElementById('save-btn'); if(!b)return;
+  if(state==='saving'){b.innerHTML='<i class="ti ti-loader"></i>Saving…';b.style.background='var(--bg)';b.style.color='var(--text2)';b.style.borderColor='var(--border2)';}
+  else if(state==='saved'){b.innerHTML='<i class="ti ti-check"></i>Saved';b.style.background='var(--bg)';b.style.color='var(--text3)';b.style.borderColor='var(--border2)';}
+  else if(state==='error'){b.innerHTML='<i class="ti ti-alert-triangle"></i>Retry save';b.style.background='var(--red)';b.style.color='#fff';b.style.borderColor='var(--red)';}
+  else if(state==='dirty'){b.innerHTML='<i class="ti ti-device-floppy"></i>Save';b.style.background='var(--blue)';b.style.color='#fff';b.style.borderColor='var(--blue)';}
+}
+function scheduleSave(){
+  dirty=true; setSaveState('dirty');
+  saveCache();
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(saveAll,1200);
+}
+// Manual save (the Save button) — fire immediately and report the truth in the status bar
+async function saveNow(){
+  clearTimeout(saveTimer);
+  saveCache();
+  const bar=document.getElementById('sync-bar');
+  if(bar)bar.innerHTML='<i class="ti ti-loader" style="font-size:13px"></i> Saving to the sheet…';
+  const ok=await saveAll();
+  if(bar){
+    if(ok)bar.innerHTML='<i class="ti ti-circle-check" style="font-size:13px;color:var(--green)"></i> Saved to the sheet · '+timeAgo(lastSync);
+    else bar.innerHTML='<i class="ti ti-alert-circle" style="font-size:13px;color:var(--red)"></i> '+(lastSaveError||'Save failed — tap Save to retry');
+  }
+  showToast(ok?'Saved ✓':'Save failed');
+  return ok;
+}
+
+function buildSaveSheets(){
+  const checkData=[['jobId','id','text','done']];
+  Object.entries(jobChecklists).forEach(([jobId,items])=>items.forEach(c=>checkData.push([jobId,c.id,c.text,c.done])));
+  const estData=[['jobId','id','name','url','date']];
+  Object.entries(jobEstimates).forEach(([jobId,items])=>items.forEach(e=>estData.push([jobId,e.id,e.name,e.url,e.date])));
+  const repData=[['jobId','room','id','task','done','date','order','sub']];
+  Object.entries(jobRepairs).forEach(([jid,arr])=>arr.forEach(t=>repData.push([jid,t.room,t.id,t.task,t.done,t.date||'',t.order||0,t.sub?'TRUE':''])));
+  return {
+    Employees:[['id','name','role','phone'],...employees.map(e=>[e.id,e.name,e.role,e.phone])],
+    Notes:[['jobId','notes'],...Object.entries(jobNotes).map(([k,v])=>[k,v])],
+    Contacts:[['jobId','name','phone','email','address','agent','adjuster','claim','mailing','deductible'],...Object.entries(jobContacts).map(([k,v])=>[k,v.name,v.phone,v.email,v.address,v.agent,v.adjuster||'',v.claim,v.mailing||'',v.deductible||''])],
+    Checklists:checkData,
+    Estimates:estData,
+    TimeEntries:[['id','emp','date','inTime','outTime','jobName','notes'],...timeEntries.map(e=>[e.id,e.emp,e.date,e.inTime,e.outTime,e.jobName,e.notes])],
+    LocalJobs:[['id','name','type','crew','quarter','start','closed','closeDate','ins'],...localJobs.map(j=>[j.id,j.name,j.type,j.crew,j.q,j.start,j.closed,j.closeDate,j.ins])],
+    JobMeta:[['jobId','type','crew','ins','priority','asbestos'],...Object.entries(jobMeta).map(([k,v])=>[k,v.type||'',v.crew||'',v.ins||'',v.priority||'',v.asbestos?'TRUE':''])],
+    Schedule:[['id','date','time','title','jobName','notes'],...schedItems.map(e=>[e.id,e.date,e.time,e.title,e.jobName,e.notes])],
+    Equipment:[['type','total'],...equipment.map(e=>[e.type,e.total||0])],
+    Checkouts:[['id','type','qty','jobId','jobName','out','inDate'],...checkouts.map(c=>[c.id,c.type,c.qty,c.jobId,c.jobName,c.out||'',c.inDate||''])],
+    Repairs:repData
+  };
+}
+// {jobName: deductible} for the cost-sheet jobs that have one — mirrored into Front Page Column C on save
+function buildDeductibleMap(){
+  const map={};
+  getAllJobs().forEach(j=>{ if(j.fromSheet){ const c=jobContacts[j.id]; if(c&&c.deductible&&c.deductible.toString().trim())map[j.name]=c.deductible; } });
+  return map;
+}
+let lastSaveError='';
+// Write every tab, VERIFYING each one actually persisted. Prefers the fast batched action; if the
+// backend doesn't have it yet, falls back to verified per-tab saves so saving still works.
+async function saveAll(){
+  setSaveState('saving'); lastSaveError='';
+  const sheets=buildSaveSheets();
+  try{
+    const out=await apiPostJson({action:'saveAll',sheets,deductibles:buildDeductibleMap()});
+    if(out&&out.ok){dirty=false;lastSync=new Date();setSaveState('saved');return true;}
+    await saveTabsIndividually(sheets);
+    dirty=false;lastSync=new Date();setSaveState('saved');return true;
+  }catch(e){
+    try{ await saveTabsIndividually(sheets); dirty=false;lastSync=new Date();setSaveState('saved');return true; }
+    catch(e2){ lastSaveError=String((e2&&e2.message)||e2); setSaveState('error'); return false; }
+  }
+}
+// Fallback: save each tab with the 'save' action, checking each response. Gives a clear reason on failure.
+async function saveTabsIndividually(sheets){
+  for(const name of Object.keys(sheets)){
+    let res;
+    try{ res=await fetch(SCRIPT_URL,{method:'POST',mode:'cors',body:JSON.stringify({action:'save',sheet:name,data:sheets[name]})}); }
+    catch(err){ throw new Error('Could not reach the backend. In the Apps Script deployment, set "Who has access" to Anyone.'); }
+    let j;
+    try{ j=await res.json(); }
+    catch(err){ throw new Error('Backend returned a sign-in page, not data — set the deployment’s "Who has access" to Anyone.'); }
+    if(!j||!j.ok)throw new Error((j&&j.error)||('save failed on '+name));
+  }
+}
+
+// ── SELECTS ──
+function populateSelects(){
+  const empOpts=employees.length===0?'<option value="">— Add employees first —</option>':employees.map(e=>`<option>${e.name}</option>`).join('');
+  ['nj-crew','ck-emp'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=empOpts;});
+  const ckJob=document.getElementById('ck-job');
+  if(ckJob){ckJob.innerHTML='<option value="">— No specific job —</option>';getAllJobs().filter(j=>!j.closed).forEach(j=>{const o=document.createElement('option');o.value=j.name;o.textContent=j.name;ckJob.appendChild(o);});}
+}
+
+// ── JOBS ──
+function getAllJobs(){
+  // Hide local copies of jobs that now exist in the cost sheet (same name + start date)
+  const inSheet=new Set(sheetJobs.map(j=>j.name.toLowerCase()+'|'+(j.start||'')));
+  return[...sheetJobs,...localJobs.filter(j=>!inSheet.has((j.name||'').toLowerCase()+'|'+(j.start||'')))];
+}
+function jobPriority(j){return (jobMeta[j.id]&&jobMeta[j.id].priority)||j.priority||'';}
+function isUrgent(j){return jobPriority(j)==='urgent';}
+function isAsbestos(j){return !!((jobMeta[j.id]&&jobMeta[j.id].asbestos)||j.asbestos);}
+function escapeHtml(s){return (s||'').toString().replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+// Sub work (carpet, countertops, tile, etc.) on OPEN jobs that still has no date — the scheduling bottlenecks
+function needsScheduling(){
+  const out=[];
+  getAllJobs().filter(j=>!j.closed).forEach(j=>{
+    (jobRepairs[j.id]||[]).forEach(t=>{
+      if(t.sub&&!t.done&&!t.date)out.push({jobId:j.id,jobName:j.name,room:t.room,task:t.task,id:t.id});
+    });
+  });
+  return out;
+}
+function getFiltered(){
+  const all=getAllJobs();
+  let list;
+  if(currentFilter==='open')list=all.filter(j=>!j.closed);
+  else if(currentFilter==='closed')list=all.filter(j=>j.closed);
+  else if(currentFilter==='urgent')list=all.filter(j=>!j.closed&&isUrgent(j));
+  else list=all;
+  // Urgent jobs float to the top (closed view left as-is)
+  if(currentFilter!=='closed'){
+    list=list.slice().sort((a,b)=>(isUrgent(b)?1:0)-(isUrgent(a)?1:0));
+  }
+  return list;
+}
+
+function renderJobs(){
+  const all=getAllJobs();
+  const open=all.filter(j=>!j.closed).length;
+  const closed=all.filter(j=>j.closed).length;
+  document.getElementById('metrics').innerHTML=`
+    <div class="metric"><div class="metric-val val-blue">${open}</div><div class="metric-label">Open</div></div>
+    <div class="metric"><div class="metric-val val-green">${closed}</div><div class="metric-label">Closed</div></div>
+    <div class="metric"><div class="metric-val">${all.length}</div><div class="metric-label">Total</div></div>`;
+  // Urgent count across all open jobs, and update the Urgent chip
+  const urgentOpen=all.filter(j=>!j.closed&&isUrgent(j)).length;
+  const uChip=document.getElementById('filter-urgent');
+  if(uChip){
+    uChip.innerHTML=urgentOpen>0?`<i class="ti ti-flag-3" style="font-size:11px;vertical-align:-1px;color:var(--red)"></i> Urgent ${urgentOpen}`:'Urgent';
+    uChip.style.borderColor=urgentOpen>0?'var(--red-border)':'';
+  }
+  const items=getFiltered();
+  const wrap=document.getElementById('list-wrap');
+  // Alert banner — shown on Open / All views when urgent jobs exist
+  let banner='';
+  if(urgentOpen>0 && currentFilter!=='urgent' && currentFilter!=='closed'){
+    banner=`<div onclick="setFilter('urgent',document.getElementById('filter-urgent'))" style="margin:0 14px 10px;background:var(--red-bg);border:0.5px solid var(--red-border);border-radius:var(--radius-lg);padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer">
+      <i class="ti ti-alert-triangle" style="font-size:22px;color:var(--red);flex-shrink:0"></i>
+      <div style="flex:1"><div style="font-size:14px;font-weight:700;color:var(--red)">${urgentOpen} urgent job${urgentOpen>1?'s':''} need attention</div><div style="font-size:11px;color:var(--red)">Tap to view</div></div>
+      <i class="ti ti-chevron-right" style="font-size:18px;color:var(--red)"></i>
+    </div>`;
+  }
+  // Scheduling bottlenecks — sub work (carpet, countertops, tile…) with no date yet, across all open jobs
+  if(currentFilter!=='closed'){
+    const sched=needsScheduling();
+    if(sched.length){
+      banner+=`<div onclick="openSchedBoard()" style="margin:0 14px 10px;background:var(--amber-bg);border:0.5px solid var(--amber);border-radius:var(--radius-lg);padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer">
+        <i class="ti ti-calendar-exclamation" style="font-size:22px;color:var(--amber);flex-shrink:0"></i>
+        <div style="flex:1"><div style="font-size:14px;font-weight:700;color:var(--amber)">${sched.length} sub job${sched.length>1?'s':''} need scheduling</div><div style="font-size:11px;color:var(--amber)">Carpet, countertops, tile & more — tap to schedule</div></div>
+        <i class="ti ti-chevron-right" style="font-size:18px;color:var(--amber)"></i>
+      </div>`;
+    }
+  }
+  if(!items.length){wrap.innerHTML=banner+'<div style="text-align:center;color:var(--text3);padding:40px 20px;font-size:14px">'+(sheetJobs.length===0?'Tap Refresh to load jobs.':(currentFilter==='urgent'?'No urgent jobs right now.':'No jobs in this view.'))+'</div>';return;}
+  wrap.innerHTML=banner+'<div class="jobs-list">'+items.map(j=>{
+    const days=j.closed&&j.closeDate&&j.start?daysBetween(j.start,j.closeDate):j.start?daysOpen(j.start):null;
+    const hot=!j.closed&&days!==null&&days>14;
+    const badge=j.closed&&j.closeDate&&j.start?days+'d job':j.closed?'Closed':days!==null?'Day '+days:'—';
+    const cc=(jobRepairs[j.id]||[]).length;
+    const dc=(jobRepairs[j.id]||[]).filter(t=>t.done).length;
+    const hn=jobNotes[j.id]&&jobNotes[j.id].trim()!=='';
+    const urg=isUrgent(j);
+    return`<div class="job-card" onclick="openJobSheet(${j.id})" style="${urg&&!j.closed?'border-color:var(--red-border);border-left:3px solid var(--red)':''}">
+      <div class="jrow">
+        <div class="jicon ${typeCls[j.type]}"><i class="ti ${typeIcon[j.type]}"></i></div>
+        <div class="jinfo">
+          <div class="jname">${urg&&!j.closed?'<i class="ti ti-flag-3" style="color:var(--red);font-size:13px;vertical-align:-1px;margin-right:3px"></i>':''}${isAsbestos(j)?'<i class="ti ti-biohazard" style="color:var(--amber);font-size:14px;vertical-align:-2px;margin-right:3px" title="Asbestos"></i>':''}${j.name}</div>
+          <div class="jmeta">
+            ${urg&&!j.closed?'<span style="background:var(--red-bg);color:var(--red);padding:1px 7px;border-radius:4px;font-size:10px;font-weight:700">URGENT</span>':''}
+            ${isAsbestos(j)?'<span style="background:var(--amber-bg);color:var(--amber);padding:1px 7px;border-radius:4px;font-size:10px;font-weight:700"><i class="ti ti-biohazard" style="font-size:10px;vertical-align:-1px"></i> ASBESTOS</span>':''}
+            ${j.start?`<span><i class="ti ti-calendar" style="font-size:11px;vertical-align:-1px"></i> ${fmtDate(j.start)}</span>`:'<span style="color:var(--text3)">No start date</span>'}
+            ${j.q?`<span style="background:var(--bg2);padding:1px 6px;border-radius:4px;font-size:10px">${j.q}</span>`:''}
+            ${cc>0?`<span style="background:var(--bg2);padding:1px 6px;border-radius:4px;font-size:10px"><i class="ti ti-check" style="font-size:10px"></i> ${dc}/${cc}</span>`:''}
+            ${hn?`<span style="color:var(--amber)"><i class="ti ti-notes" style="font-size:11px"></i></span>`:''}
+          </div>
+        </div>
+        <div class="jright">
+          <span class="pill ${j.closed?'pill-closed':'pill-open'}">${j.closed?'Closed':'Open'}</span>
+          <span class="day-badge ${hot?'hot':''}">${badge}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('')+'</div>';
+}
+
+function setFilter(f,btn){currentFilter=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderJobs();}
+
+function openJobSheet(id){
+  activeJob=getAllJobs().find(j=>j.id===id);
+  if(!activeJob){
+    // The card is from a stale list (the sheet changed under it). Pull fresh and let them tap again,
+    // but never discard unsaved edits.
+    showToast(dirty?'Save, then tap Refresh to update jobs':'Updating jobs…');
+    if(!dirty)refreshData(true);
+    return;
+  }
+  document.getElementById('sheet-title').innerHTML=(isAsbestos(activeJob)?'<i class="ti ti-biohazard" style="color:var(--amber);font-size:17px;vertical-align:-2px;margin-right:4px" title="Asbestos"></i>':'')+escapeHtml(activeJob.name);
+  document.getElementById('sheet-sub').textContent=typeLabel[activeJob.type]+(activeJob.q?' · '+activeJob.q:'');
+  document.querySelectorAll('.job-tab').forEach((t,i)=>t.classList.toggle('active',i===0));
+  renderJobTab('overview');
+  document.getElementById('sheet-overlay').classList.add('open');
+}
+function closeSheet(){document.getElementById('sheet-overlay').classList.remove('open');}
+function sheetOutside(e){if(e.target===document.getElementById('sheet-overlay'))closeSheet();}
+
+function switchJobTab(tab,el){
+  document.querySelectorAll('.job-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  if(tab==='photos')renderPhotosTab(activeJob);
+  else if(tab==='contact')renderContactTab(activeJob);
+  else if(tab==='repairs'||tab==='tasks'||tab==='checklist')renderRepairsTab(activeJob);
+  else renderJobTab(tab);
+}
+
+function renderJobTab(tab){
+  const j=activeJob; if(!j)return;
+  const body=document.getElementById('tab-body');
+  if(tab==='overview'){
+    const days=j.closed&&j.closeDate&&j.start?daysBetween(j.start,j.closeDate):j.start?daysOpen(j.start):null;
+    body.innerHTML=`
+      <div class="ssec">
+        <div style="display:flex;align-items:flex-end;gap:16px;margin-bottom:10px">
+          <div><div class="big-num">${days!==null?days:'—'}</div><div class="big-label">${j.closed&&j.closeDate?'days (job duration)':'days since start'}</div></div>
+          <span class="pill ${j.closed?'pill-closed':'pill-open'}" style="font-size:13px;padding:5px 14px;margin-bottom:6px">${j.closed?'Closed':'Open'}</span>
+        </div>
+      </div>
+      <div class="ssec">
+        <div class="ssec-title">Job Type</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div onclick="setJobType('water')" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:var(--radius);border:2px solid ${j.type==='water'?'var(--blue)':'var(--border)'};background:${j.type==='water'?'var(--blue-bg)':'var(--bg2)'};cursor:pointer">
+            <i class="ti ti-droplet" style="font-size:18px;color:var(--blue)"></i><span style="font-size:13px;font-weight:500">Water Damage</span>
+          </div>
+          <div onclick="setJobType('fire')" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:var(--radius);border:2px solid ${j.type==='fire'?'var(--red)':'var(--border)'};background:${j.type==='fire'?'var(--red-bg)':'var(--bg2)'};cursor:pointer">
+            <i class="ti ti-flame" style="font-size:18px;color:var(--red)"></i><span style="font-size:13px;font-weight:500">Fire Damage</span>
+          </div>
+          <div onclick="setJobType('mold')" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:var(--radius);border:2px solid ${j.type==='mold'?'var(--teal)':'var(--border)'};background:${j.type==='mold'?'var(--teal-bg)':'var(--bg2)'};cursor:pointer">
+            <i class="ti ti-leaf" style="font-size:18px;color:var(--teal)"></i><span style="font-size:13px;font-weight:500">Mold</span>
+          </div>
+          <div onclick="setJobType('storm')" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:var(--radius);border:2px solid ${j.type==='storm'?'var(--amber)':'var(--border)'};background:${j.type==='storm'?'var(--amber-bg)':'var(--bg2)'};cursor:pointer">
+            <i class="ti ti-cloud-storm" style="font-size:18px;color:var(--amber)"></i><span style="font-size:13px;font-weight:500">Storm</span>
+          </div>
+          <div onclick="setJobType('other')" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:var(--radius);border:2px solid ${j.type==='other'?'var(--text)':'var(--border)'};background:${j.type==='other'?'var(--bg3)':'var(--bg2)'};cursor:pointer">
+            <i class="ti ti-tool" style="font-size:18px;color:var(--text2)"></i><span style="font-size:13px;font-weight:500">Other</span>
+          </div>
+        </div>
+      </div>
+      <div class="ssec">
+        <div class="ssec-title">Priority</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div onclick="setPriority('normal')" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:var(--radius);border:2px solid ${!isUrgent(j)?'var(--blue)':'var(--border)'};background:${!isUrgent(j)?'var(--blue-bg)':'var(--bg2)'};cursor:pointer;font-size:14px;font-weight:600">
+            <i class="ti ti-circle" style="font-size:17px"></i>Normal
+          </div>
+          <div onclick="setPriority('urgent')" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:var(--radius);border:2px solid ${isUrgent(j)?'var(--red)':'var(--border)'};background:${isUrgent(j)?'var(--red-bg)':'var(--bg2)'};cursor:pointer;font-size:14px;font-weight:600;color:${isUrgent(j)?'var(--red)':'var(--text)'}">
+            <i class="ti ti-flag-3" style="font-size:17px"></i>Urgent
+          </div>
+        </div>
+      </div>
+      <div class="ssec">
+        <div class="ssec-title">Hazards</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div onclick="setAsbestos(false)" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:var(--radius);border:2px solid ${!isAsbestos(j)?'var(--blue)':'var(--border)'};background:${!isAsbestos(j)?'var(--blue-bg)':'var(--bg2)'};cursor:pointer;font-size:14px;font-weight:600">
+            <i class="ti ti-circle-check" style="font-size:17px"></i>None
+          </div>
+          <div onclick="setAsbestos(true)" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:var(--radius);border:2px solid ${isAsbestos(j)?'var(--amber)':'var(--border)'};background:${isAsbestos(j)?'var(--amber-bg)':'var(--bg2)'};cursor:pointer;font-size:14px;font-weight:600;color:${isAsbestos(j)?'var(--amber)':'var(--text)'}">
+            <i class="ti ti-biohazard" style="font-size:17px"></i>Asbestos
+          </div>
+        </div>
+      </div>
+      <div class="ssec">
+        <div class="ssec-title">Details</div>
+        <div class="srow"><span class="srow-label">Quarter</span><span class="srow-val">${j.q||'—'}</span></div>
+        <div class="srow"><span class="srow-label">Start date</span><input type="date" id="ov-start" value="${j.start||''}" onchange="updateStartDate(this.value)" style="padding:8px 10px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:14px;font-family:inherit;-webkit-appearance:none;appearance:none"></div>
+        ${j.closed&&j.closeDate?`<div class="srow"><span class="srow-label">Date completed</span><span class="srow-val">${fmtDate(j.closeDate)}</span></div>`:''}
+        ${j.crew?`<div class="srow"><span class="srow-label">Assigned to</span><span class="srow-val">${j.crew}</span></div>`:''}
+        ${j.ins?`<div class="srow"><span class="srow-label">Insurance #</span><span class="srow-val">${j.ins}</span></div>`:''}
+        ${(jobContacts[j.id]&&jobContacts[j.id].address&&jobContacts[j.id].address.trim())?`<div class="srow"><span class="srow-label">Address</span><a href="https://maps.google.com?q=${encodeURIComponent(jobContacts[j.id].address)}" target="_blank" style="color:var(--blue);text-decoration:none;font-weight:600;font-size:13px;text-align:right;max-width:62%;display:inline-flex;align-items:center;gap:4px;justify-content:flex-end">${jobContacts[j.id].address.replace(/\n/g,', ')}<i class="ti ti-map-pin" style="font-size:14px;flex-shrink:0"></i></a></div>`:''}
+      </div>
+      ${(jobContacts[j.id]&&jobContacts[j.id].address&&jobContacts[j.id].address.trim())?`<div class="ssec"><a href="https://maps.google.com?q=${encodeURIComponent(jobContacts[j.id].address)}" target="_blank" class="btn btn-green" style="width:100%;justify-content:center;padding:13px;font-size:14px"><i class="ti ti-navigation"></i>Navigate to Job</a></div>`:''}
+      <div class="ssec">
+        <div class="ssec-title">Quick Schedule</div>
+        ${templates.length?`
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            ${[...new Set(templates.map(t=>t.category))].map(cat=>`<button class="btn" style="padding:9px 13px;font-size:13px" onclick="applyTemplate(${JSON.stringify(cat)})"><i class="ti ti-calendar-plus"></i>${cat}</button>`).join('')}
+          </div>
+          <div style="font-size:11px;color:var(--text3);margin-top:8px">Tap a category to add its standard tasks to the schedule.</div>`
+        :`<div class="info-box"><i class="ti ti-info-circle" style="font-size:14px;vertical-align:-2px"></i> Add a <strong>Templates</strong> tab to your sheet (category, task, offset, anchor) to enable one-tap scheduling.</div>`}
+      </div>
+      ${!j.fromSheet?`<div class="ssec">
+        <div class="info-box" style="background:var(--amber-bg);color:var(--amber)"><i class="ti ti-alert-triangle" style="font-size:14px;vertical-align:-2px"></i> This job only exists in the app — it's not in the Job Cost Sheet yet.</div>
+        <button class="btn btn-primary" onclick="pushLocalJob()" style="width:100%;justify-content:center;padding:12px"><i class="ti ti-table-plus"></i>Add to Job Cost Sheet</button>
+      </div>`:''}
+      <div class="drive-strip">
+        <i class="ti ti-brand-google-drive" style="font-size:22px;color:var(--green);flex-shrink:0"></i>
+        <div style="flex:1;font-size:13px;font-weight:600;color:var(--green)">Job Receipts Folder</div>
+        <a href="${DRIVE}" target="_blank" class="btn btn-drive" style="font-size:12px;padding:7px 11px"><i class="ti ti-external-link"></i>Open</a>
+      </div>`;
+  } else if(tab==='notes'){
+    if(!jobNotes[j.id])jobNotes[j.id]='';
+    body.innerHTML=`
+      <div class="ssec">
+        <div class="ssec-title">Job Notes</div>
+        <textarea class="notes-area" id="notes-ta" placeholder="Damage description, adjuster info, access instructions…" oninput="saveNotes()">${jobNotes[j.id]}</textarea>
+        <div style="font-size:11px;color:var(--text3);margin-top:6px;text-align:right">Syncs to shared sheet automatically</div>
+      </div>`;
+  } else if(tab==='checklist'){
+    if(!jobChecklists[j.id])jobChecklists[j.id]=[];
+    const items=jobChecklists[j.id];
+    const done=items.filter(c=>c.done).length;
+    body.innerHTML=`
+      <div class="ssec">
+        <div class="ssec-title" style="display:flex;justify-content:space-between">Checklist <span>${done}/${items.length} done</span></div>
+        <div id="checklist-items">
+          ${items.length===0?'<div style="color:var(--text3);font-size:13px;padding:10px 0">No items yet.</div>':''}
+          ${items.map(c=>`<div class="check-item">
+            <div class="check-box ${c.done?'done':''}" onclick="toggleCheck(${c.id})">${c.done?'<i class="ti ti-check" style="font-size:13px"></i>':''}</div>
+            <span class="check-text ${c.done?'done':''}">${c.text}</span>
+            <span class="check-del" onclick="deleteCheck(${c.id})"><i class="ti ti-x"></i></span>
+          </div>`).join('')}
+        </div>
+        <div class="check-input-row">
+          <input id="check-new" placeholder="Add checklist item…" onkeydown="if(event.key==='Enter')addCheck()">
+          <button class="btn btn-primary" onclick="addCheck()"><i class="ti ti-plus"></i>Add</button>
+        </div>
+      </div>`;
+  } else if(tab==='estimates'){
+    if(!jobEstimates[j.id])jobEstimates[j.id]=[];
+    const ests=jobEstimates[j.id];
+    body.innerHTML=`
+      <div class="ssec">
+        <div class="ssec-title">Estimates & Documents</div>
+        ${ests.length===0?'<div style="color:var(--text3);font-size:13px;padding:10px 0 16px">No estimates added yet.</div>':''}
+        ${ests.map(e=>`<div class="est-item">
+          <div class="est-icon"><i class="ti ti-file-type-pdf"></i></div>
+          <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">${e.name}</div><div style="font-size:11px;color:var(--text3)">${e.date}</div></div>
+          ${e.url?`<a href="${e.url}" target="_blank" class="btn" style="font-size:12px;padding:5px 9px"><i class="ti ti-external-link"></i>Open</a>`:''}
+          <span style="font-size:18px;color:var(--text3);cursor:pointer;padding:4px" onclick="deleteEst('${e.id}')"><i class="ti ti-x"></i></span>
+        </div>`).join('')}
+        <div class="info-box"><i class="ti ti-info-circle" style="font-size:14px;vertical-align:-2px"></i> Upload PDFs to your Google Drive Receipts folder, then paste the link below.</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <input id="est-name" placeholder="Estimate name" style="width:100%;padding:12px 14px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:15px;font-family:inherit">
+          <input id="est-url" placeholder="Paste Google Drive link…" style="width:100%;padding:12px 14px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:15px;font-family:inherit">
+          <button class="btn btn-primary" onclick="addEstimate()" style="justify-content:center;padding:12px"><i class="ti ti-plus"></i>Add Estimate</button>
+        </div>
+      </div>`;
+  }
+}
+
+function renderContactTab(j){
+  if(!jobContacts[j.id])jobContacts[j.id]={name:'',phone:'',email:'',address:'',agent:'',adjuster:'',claim:'',mailing:'',deductible:''};
+  const c=jobContacts[j.id];
+  const body=document.getElementById('tab-body');
+  body.innerHTML=`
+    <div class="ssec">
+      <div class="ssec-title">Customer Contact</div>
+      <div class="field"><label>Full Name</label><input id="ct-name" placeholder="Customer full name" value="${c.name}" oninput="saveContact()"></div>
+      <div class="field"><label>Phone Number</label>
+        <div style="display:flex;gap:8px">
+          <input id="ct-phone" placeholder="208-555-1234" value="${c.phone}" type="tel" oninput="saveContact()" style="flex:1;padding:12px 14px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:16px;font-family:inherit">
+          ${c.phone?`<a href="tel:${c.phone}" class="btn btn-green" style="padding:12px 14px;flex-shrink:0"><i class="ti ti-phone"></i>Call</a>`:''}
+        </div>
+      </div>
+      <div class="field"><label>Email</label>
+        <div style="display:flex;gap:8px">
+          <input id="ct-email" placeholder="name@email.com" value="${c.email}" type="email" oninput="saveContact()" style="flex:1;padding:12px 14px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:16px;font-family:inherit">
+          ${c.email?`<a href="mailto:${c.email}" class="btn btn-green" style="padding:12px 14px;flex-shrink:0"><i class="ti ti-mail"></i>Email</a>`:''}
+        </div>
+      </div>
+      <div class="field"><label>Property Address</label>
+        <textarea id="ct-address" placeholder="Full property address" oninput="saveContact()" style="width:100%;padding:12px 14px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:16px;font-family:inherit;resize:none;height:80px">${c.address}</textarea>
+        ${c.address?`<a href="https://maps.google.com?q=${encodeURIComponent(c.address)}" target="_blank" class="btn btn-green" style="width:100%;justify-content:center;margin-top:8px;padding:12px"><i class="ti ti-map-pin"></i>Open in Maps</a>`:''}
+      </div>
+      <div class="field"><label>Mailing Address</label>
+        <textarea id="ct-mailing" placeholder="Mailing address (if different from property)" oninput="saveContact()" style="width:100%;padding:12px 14px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:16px;font-family:inherit;resize:none;height:80px">${c.mailing||''}</textarea>
+      </div>
+    </div>
+    <div class="ssec">
+      <div class="ssec-title">Insurance Info</div>
+      <div class="field"><label>Agent Name</label><input id="ct-agent" placeholder="Insurance agent name" value="${c.agent}" oninput="saveContact()"></div>
+      <div class="field"><label>Adjuster Name</label><input id="ct-adjuster" placeholder="Insurance adjuster name" value="${c.adjuster||''}" oninput="saveContact()"></div>
+      <div class="field"><label>Claim Number</label><input id="ct-claim" placeholder="e.g. CLM-123456" value="${c.claim}" oninput="saveContact()"></div>
+      <div class="field"><label>Deductible</label><input id="ct-deductible" placeholder="e.g. $1,000" value="${c.deductible||''}" oninput="saveContact()"></div>
+    </div>
+    <div style="font-size:11px;color:var(--text3);text-align:right">Syncs to shared sheet automatically</div>`;
+}
+
+function photoFolderButtons(name,url){
+  return `<a href="${url}" target="_blank" class="btn btn-green" style="width:100%;justify-content:center;padding:14px;font-size:15px"><i class="ti ti-folder-open"></i> Open ${name} Photos</a>
+    <a href="${PHOTOS}" target="_blank" class="btn" style="width:100%;justify-content:center;padding:10px;font-size:12px;margin-top:8px;color:var(--text2)"><i class="ti ti-brand-google-drive"></i> All job photos</a>`;
+}
+function renderPhotosTab(j){
+  const body=document.getElementById('tab-body');
+  const known=jobFolders[j.name]; // direct link from synced data (instant)
+  body.innerHTML=`
+    <div class="ssec">
+      <div class="ssec-title">Job Photos</div>
+      <div id="photo-folder-area">
+        ${known
+          ? photoFolderButtons(j.name, known)
+          : `<div class="info-box"><i class="ti ti-loader" style="font-size:14px;vertical-align:-2px"></i> Preparing <strong>${j.name}</strong>'s photo folder…</div>
+             <a href="${PHOTOS}" target="_blank" class="btn" style="width:100%;justify-content:center;padding:12px;font-size:13px"><i class="ti ti-brand-google-drive"></i> Open all job photos</a>`}
+      </div>
+      <div style="background:var(--bg2);border-radius:var(--radius);padding:12px;font-size:13px;color:var(--text2);line-height:1.8;margin-top:12px">
+        1. Tap <strong>Open ${j.name} Photos</strong> above<br>
+        2. Tap <strong>+</strong> → <strong>Upload</strong> in Google Drive<br>
+        3. Select photos from your camera roll
+      </div>
+      <button class="btn" style="width:100%;justify-content:center;margin-top:14px;padding:10px;font-size:12px;color:var(--text2)" onclick="syncAllFolders(this)"><i class="ti ti-folders"></i> Create folders for all jobs</button>
+    </div>`;
+  if(!known)ensureJobFolder(j.name); // only create/confirm when we don't already have the folder link — avoids duplicate folders
+}
+
+// Get-or-create THIS job's Drive folder, then show a direct link
+async function ensureJobFolder(name){
+  try{
+    const out=await apiPostJson({action:'ensureFolder',name});
+    if(out && out.ok && out.url){
+      jobFolders[name]=out.url;
+      saveCache();
+      const area=document.getElementById('photo-folder-area');
+      if(area && activeJob && activeJob.name===name) area.innerHTML=photoFolderButtons(name, out.url);
+    }
+  }catch(e){/* keep whatever link is already shown */}
+}
+
+// Create a Drive folder for every job in one shot
+async function syncAllFolders(btn){
+  if(btn){btn.disabled=true;btn.innerHTML='<i class="ti ti-loader"></i> Creating folders…';}
+  try{
+    const names=getAllJobs().map(j=>j.name);
+    const out=await apiPostJson({action:'syncFolders',names});
+    showToast(out&&out.ok?('Folders ready — '+out.created+' new ✓'):'Could not create folders');
+  }catch(e){showToast('Could not reach Drive');}
+  if(btn){btn.disabled=false;btn.innerHTML='<i class="ti ti-folders"></i> Create folders for all jobs';}
+}
+
+// ── REPAIRS (room-based repair plan) ──
+function repairCategories(){return [...new Set(roomTemplates.map(t=>t.category))];}
+function typesInCategory(cat){return [...new Set(roomTemplates.filter(t=>t.category===cat).map(t=>t.type))];}
+function renderRepairsTab(j){
+  if(!jobRepairs[j.id])jobRepairs[j.id]=[];
+  const tasks=jobRepairs[j.id];
+  // "General" is always shown first — a home for checklist items and one-off scheduled tasks
+  let rooms=[...new Set(tasks.map(t=>t.room))];
+  rooms=['General',...rooms.filter(r=>r!=='General')];
+  const totalDone=tasks.filter(t=>t.done).length;
+  const body=document.getElementById('tab-body');
+  let html=`<div class="ssec">
+    <div class="ssec-title" style="display:flex;justify-content:space-between;align-items:center">Tasks
+      <span style="display:flex;align-items:center;gap:10px"><span style="font-weight:500;color:var(--text2)">${totalDone}/${tasks.length} done</span>
+      <button class="btn btn-primary" style="padding:5px 11px;font-size:12px" onclick="saveNow()"><i class="ti ti-device-floppy"></i>Save</button></span></div>`;
+  rooms.forEach(room=>{
+    const rt=tasks.filter(t=>t.room===room).sort((a,b)=>a.order-b.order);
+    const rd=rt.filter(t=>t.done).length;
+    const cap=room==='General'?'<div style="font-size:11px;color:var(--text3);margin-top:1px;font-weight:400">Checklist & one-off scheduled items</div>':'';
+    html+=`<div style="border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:12px 13px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div><div style="font-size:14px;font-weight:700">${room}</div>${cap}</div>
+        <div style="font-size:11px;color:var(--text2)">${rd}/${rt.length}</div>
+      </div>
+      ${rt.map(t=>{const needs=t.sub&&!t.done&&!t.date;return `<div class="check-item" style="padding:9px 0;${needs?'background:var(--amber-bg);border-radius:8px;margin:2px -6px;padding:9px 6px':''}">
+        <div class="check-box ${t.done?'done':''}" onclick="toggleRepair(${t.id})">${t.done?'<i class="ti ti-check" style="font-size:13px"></i>':''}</div>
+        <div style="flex:1;min-width:0">
+          <div class="check-text ${t.done?'done':''}">${t.task} ${t.sub?'<span style="background:var(--amber);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;vertical-align:1px;letter-spacing:0.3px">SCHEDULE</span>':''}</div>
+          ${needs?'<div style="font-size:11px;color:var(--amber);font-weight:600;margin-top:2px"><i class="ti ti-alert-triangle" style="font-size:12px;vertical-align:-1px"></i> Needs scheduling — set a date</div>':''}
+          <input type="date" value="${t.date||''}" onchange="setRepairDateVal(${t.id},this.value)" style="font-size:11px;margin-top:3px;padding:3px 6px;border-radius:6px;border:0.5px solid ${needs?'var(--amber)':'var(--border2)'};background:var(--bg2);color:${t.date?'var(--blue)':'var(--text3)'};font-family:inherit;-webkit-appearance:none;appearance:none">
+        </div>
+        <span title="${t.sub?'Scheduling flag on — tap to clear':'Flag as needs scheduling'}" style="font-size:17px;color:${t.sub?'var(--amber)':'var(--text3)'};cursor:pointer;padding:3px" onclick="toggleRepairSub(${t.id})"><i class="ti ti-calendar-${t.sub?'exclamation':'plus'}"></i></span>
+        <span style="font-size:17px;color:var(--text3);cursor:pointer;padding:3px" onclick="deleteRepair(${t.id})"><i class="ti ti-x"></i></span>
+      </div>`}).join('')}
+      <div class="check-input-row" style="margin-top:8px">
+        <input id="rep-new-${room.replace(/[^a-zA-Z0-9]/g,'')}" placeholder="Add task to ${room}…" onkeydown="if(event.key==='Enter')addRepairTask('${room.replace(/'/g,"\\'")}')">
+        <button class="btn" style="padding:9px 12px" onclick="addRepairTask('${room.replace(/'/g,"\\'")}')"><i class="ti ti-plus"></i></button>
+      </div>
+    </div>`;
+  });
+  html+=`<button class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;margin-top:4px" onclick="openAddRoom()"><i class="ti ti-plus"></i>Add Section</button>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px">Add a quick task above for a one-off scheduled item, or a section for a room's standard repairs.</div>
+    ${roomTemplates.length===0?`<div class="info-box" style="margin-top:12px"><i class="ti ti-info-circle" style="font-size:14px;vertical-align:-2px"></i> Add a <strong>RoomTemplates</strong> tab to your sheet (room, task, order) so rooms auto-fill their repair tasks.</div>`:''}
+  </div>`;
+  body.innerHTML=html;
+}
+
+function openAddRoom(){
+  const cats=repairCategories();
+  const catSel=document.getElementById('ar-cat');
+  catSel.innerHTML=cats.length?cats.map(c=>`<option>${c}</option>`).join(''):'<option value="">(set up RoomTemplates)</option>';
+  arCatChange();
+  document.getElementById('ar-custom').value='';
+  document.getElementById('add-room-modal').classList.add('open');
+}
+function arCatChange(){
+  const cat=document.getElementById('ar-cat').value;
+  const types=typesInCategory(cat);
+  const typeSel=document.getElementById('ar-type');
+  typeSel.innerHTML=types.map(t=>`<option>${t}</option>`).join('')+'<option value="__custom">Other (type below)…</option>';
+  typeSel.onchange=function(){document.getElementById('ar-custom-wrap').style.display=this.value==='__custom'?'block':'none';};
+  document.getElementById('ar-custom-wrap').style.display='none';
+}
+function addRoomConfirm(){
+  if(!activeJob)return;
+  const cat=document.getElementById('ar-cat').value;
+  let type=document.getElementById('ar-type').value;
+  if(type==='__custom'||!type)type=document.getElementById('ar-custom').value.trim();
+  if(!type){alert('Pick or type a section.');return;}
+  if(!jobRepairs[activeJob.id])jobRepairs[activeJob.id]=[];
+  if(jobRepairs[activeJob.id].some(t=>t.room===type)){closeModal('add-room-modal');showToast(type+' already added');return;}
+  const steps=roomTemplates.filter(t=>t.category===cat&&t.type===type).sort((a,b)=>a.order-b.order);
+  if(steps.length){
+    steps.forEach(s=>jobRepairs[activeJob.id].push({id:repairNextId++,room:type,task:s.task,done:false,date:'',order:s.order,sub:!!s.sub}));
+  }else{
+    jobRepairs[activeJob.id].push({id:repairNextId++,room:type,task:'New task',done:false,date:'',order:1,sub:false});
+  }
+  closeModal('add-room-modal');
+  scheduleSave();
+  renderRepairsTab(activeJob);
+}
+function toggleRepair(id){
+  const t=jobRepairs[activeJob.id].find(x=>x.id===id);if(t)t.done=!t.done;
+  scheduleSave();renderRepairsTab(activeJob);
+}
+function deleteRepair(id){
+  jobRepairs[activeJob.id]=jobRepairs[activeJob.id].filter(x=>x.id!==id);
+  scheduleSave();renderRepairsTab(activeJob);renderJobs();
+}
+// Flag / unflag a task as sub work that needs scheduling (drives the SCHEDULE badge + banner)
+function toggleRepairSub(id){
+  const t=jobRepairs[activeJob.id].find(x=>x.id===id);if(!t)return;
+  t.sub=!t.sub;
+  scheduleSave();renderRepairsTab(activeJob);renderJobs();
+}
+function addRepairTask(room){
+  const inp=document.getElementById('rep-new-'+room.replace(/[^a-zA-Z0-9]/g,''));
+  const text=inp.value.trim();if(!text)return;
+  const maxOrder=Math.max(0,...jobRepairs[activeJob.id].filter(t=>t.room===room).map(t=>t.order));
+  jobRepairs[activeJob.id].push({id:repairNextId++,room,task:text,done:false,date:'',order:maxOrder+1,sub:false});
+  scheduleSave();renderRepairsTab(activeJob);
+}
+function setRepairDateVal(id,val){
+  const t=jobRepairs[activeJob.id].find(x=>x.id===id);if(!t)return;
+  t.date=val||'';
+  scheduleSave();renderRepairsTab(activeJob);
+  if(document.getElementById('view-schedule').style.display!=='none')renderSchedule();
+}
+
+// ── NEEDS-SCHEDULING BOARD (company-wide sub-work bottlenecks) ──
+function openSchedBoard(){renderSchedBoard();document.getElementById('sched-board-modal').classList.add('open');}
+function renderSchedBoard(){
+  const items=needsScheduling();
+  const sub=document.getElementById('sched-board-sub');
+  if(sub)sub.textContent=items.length?items.length+' sub job'+(items.length>1?'s':'')+' waiting on a date':'';
+  const body=document.getElementById('sched-board-body');
+  if(!items.length){body.innerHTML='<div style="text-align:center;color:var(--text3);padding:34px 10px;font-size:13px"><i class="ti ti-circle-check" style="font-size:26px;color:var(--green);display:block;margin-bottom:8px"></i>All sub work is scheduled. Nothing waiting.</div>';return;}
+  const groups={};items.forEach(it=>{(groups[it.task]=groups[it.task]||[]).push(it);});
+  let html='';
+  Object.keys(groups).sort().forEach(task=>{
+    const g=groups[task];
+    html+=`<div style="margin-bottom:15px">
+      <div style="font-size:13px;font-weight:700;color:var(--amber);margin-bottom:7px"><i class="ti ti-tool" style="font-size:13px;vertical-align:-1px"></i> ${task} <span style="color:var(--text3);font-weight:500">· ${g.length}</span></div>`;
+    g.forEach(it=>{
+      html+=`<div style="border:0.5px solid var(--border);border-radius:10px;padding:10px 11px;margin-bottom:7px;background:var(--bg2);display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <div style="min-width:0;flex:1;cursor:pointer" onclick="openJobRepairs(${it.jobId})">
+          <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.jobName}</div>
+          <div style="font-size:11px;color:var(--text2)">${it.room}</div>
+        </div>
+        <input type="date" value="" onchange="schedSetDate(${it.jobId},${it.id},this.value)" style="font-size:11px;padding:5px 7px;border-radius:7px;border:0.5px solid var(--amber);background:var(--bg);color:var(--text3);font-family:inherit;-webkit-appearance:none;appearance:none;flex-shrink:0">
+      </div>`;
+    });
+    html+='</div>';
+  });
+  body.innerHTML=html;
+}
+function schedSetDate(jobId,id,val){
+  const t=(jobRepairs[jobId]||[]).find(x=>x.id===id);if(!t)return;
+  t.date=val||'';
+  scheduleSave();
+  renderSchedBoard();
+  renderJobs();
+  if(activeJob&&activeJob.id===jobId)renderRepairsTab(activeJob);
+  const sv=document.getElementById('view-schedule');
+  if(sv&&sv.style.display!=='none')renderSchedule();
+}
+function openJobRepairs(jobId){
+  closeModal('sched-board-modal');
+  openJobSheet(jobId);
+  document.querySelectorAll('.job-tab').forEach((t,i)=>t.classList.toggle('active',i===2));
+  if(activeJob)renderRepairsTab(activeJob);
+}
+
+// ── DATA MUTATIONS ──
+function setJobType(type){
+  if(!activeJob) return;
+  activeJob.type=type;
+  jobTypes[activeJob.id]=type;
+  if(!jobMeta[activeJob.id])jobMeta[activeJob.id]={type:'',crew:'',ins:''};
+  jobMeta[activeJob.id].type=type;
+  const inSheet=sheetJobs.find(j=>j.id===activeJob.id);
+  if(inSheet) inSheet.type=type;
+  const inLocal=localJobs.find(j=>j.id===activeJob.id);
+  if(inLocal) inLocal.type=type;
+  // Save jobTypes to localStorage immediately
+  try{localStorage.setItem('archer_jobTypes',JSON.stringify(jobTypes));}catch(e){}
+  scheduleSave();
+  renderJobs();
+  renderJobTab('overview');
+}
+
+function setPriority(level){
+  if(!activeJob)return;
+  const val=level==='urgent'?'urgent':'';
+  activeJob.priority=val;
+  if(!jobMeta[activeJob.id])jobMeta[activeJob.id]={type:'',crew:'',ins:'',priority:''};
+  jobMeta[activeJob.id].priority=val;
+  const inSheet=sheetJobs.find(j=>j.id===activeJob.id);if(inSheet)inSheet.priority=val;
+  const inLocal=localJobs.find(j=>j.id===activeJob.id);if(inLocal)inLocal.priority=val;
+  scheduleSave();
+  renderJobs();
+  renderJobTab('overview');
+}
+
+function setAsbestos(on){
+  if(!activeJob)return;
+  activeJob.asbestos=!!on;
+  if(!jobMeta[activeJob.id])jobMeta[activeJob.id]={type:'',crew:'',ins:'',priority:'',asbestos:false};
+  jobMeta[activeJob.id].asbestos=!!on;
+  const inSheet=sheetJobs.find(j=>j.id===activeJob.id);if(inSheet)inSheet.asbestos=!!on;
+  const inLocal=localJobs.find(j=>j.id===activeJob.id);if(inLocal)inLocal.asbestos=!!on;
+  scheduleSave();
+  renderJobs();
+  renderJobTab('overview');
+}
+
+function saveNotes(){if(!activeJob)return;jobNotes[activeJob.id]=document.getElementById('notes-ta').value;scheduleSave();renderJobs();}
+
+// ── START DATE EDIT ──
+async function updateStartDate(v){
+  if(!activeJob||!v)return;
+  activeJob.start=v;
+  if(activeJob.fromSheet){
+    showToast('Updating Job Cost Sheet…');
+    try{
+      const out=await apiPostJson({action:'updateJob',id:activeJob.id,name:activeJob.name,start:v});
+      if(!out||!out.ok)throw new Error((out&&out.error)||'update failed');
+      showToast('Start date updated in cost sheet ✓');
+    }catch(e){showToast('Could not update cost sheet');}
+  }else{
+    const lj=localJobs.find(j=>j.id===activeJob.id);
+    if(lj)lj.start=v;
+    scheduleSave();
+  }
+  renderJobs();
+  renderJobTab('overview');
+}
+
+// ── PUSH LOCAL JOB TO COST SHEET ──
+async function pushLocalJob(){
+  const j=activeJob;
+  if(!j||j.fromSheet)return;
+  if(!j.start){alert('Set a start date first, then add it to the cost sheet.');return;}
+  showToast('Adding to Job Cost Sheet…');
+  try{
+    const out=await apiPostJson({action:'addJob',name:j.name,start:j.start});
+    if(!out||!out.ok)throw new Error((out&&out.error)||'addJob failed');
+    const newId=out.id, oldId=j.id;
+    // Move everything attached to this job over to its new sheet id
+    jobMeta[newId]={type:j.type,crew:j.crew||'',ins:j.ins||''};
+    jobTypes[newId]=j.type;
+    try{localStorage.setItem('archer_jobTypes',JSON.stringify(jobTypes));}catch(e){}
+    if(jobNotes[oldId]){jobNotes[newId]=jobNotes[oldId];delete jobNotes[oldId];}
+    if(jobChecklists[oldId]){jobChecklists[newId]=jobChecklists[oldId];delete jobChecklists[oldId];}
+    if(jobEstimates[oldId]){jobEstimates[newId]=jobEstimates[oldId];delete jobEstimates[oldId];}
+    if(jobContacts[oldId]){jobContacts[newId]=jobContacts[oldId];delete jobContacts[oldId];}
+    localJobs=localJobs.filter(x=>x.id!==oldId);
+    await saveAll();
+    closeSheet();
+    showToast('Added to Job Cost Sheet ✓');
+    await refreshData(true);
+  }catch(e){
+    showToast('Could not reach the cost sheet');
+    alert('Could not add this job to the Job Cost Sheet. Check your connection and that the latest script is deployed, then try again.');
+  }
+}
+function saveContact(){
+  if(!activeJob)return;
+  if(!jobContacts[activeJob.id])jobContacts[activeJob.id]={name:'',phone:'',email:'',address:'',agent:'',adjuster:'',claim:'',mailing:'',deductible:''};
+  const c=jobContacts[activeJob.id];
+  c.name=document.getElementById('ct-name').value;
+  c.phone=document.getElementById('ct-phone').value;
+  c.email=document.getElementById('ct-email').value;
+  c.address=document.getElementById('ct-address').value;
+  c.agent=document.getElementById('ct-agent').value;
+  c.adjuster=document.getElementById('ct-adjuster').value;
+  c.claim=document.getElementById('ct-claim').value;
+  const dd=document.getElementById('ct-deductible');if(dd)c.deductible=dd.value;
+  const ml=document.getElementById('ct-mailing');if(ml)c.mailing=ml.value;
+  scheduleSave();
+}
+function addCheck(){const inp=document.getElementById('check-new');const text=inp.value.trim();if(!text||!activeJob)return;if(!jobChecklists[activeJob.id])jobChecklists[activeJob.id]=[];jobChecklists[activeJob.id].push({id:Date.now(),text,done:false});inp.value='';scheduleSave();renderJobTab('checklist');renderJobs();}
+function toggleCheck(id){if(!activeJob)return;const item=jobChecklists[activeJob.id].find(c=>c.id===id);if(item)item.done=!item.done;scheduleSave();renderJobTab('checklist');renderJobs();}
+function deleteCheck(id){if(!activeJob)return;jobChecklists[activeJob.id]=jobChecklists[activeJob.id].filter(c=>c.id!==id);scheduleSave();renderJobTab('checklist');renderJobs();}
+function addEstimate(){const name=document.getElementById('est-name').value.trim();const url=document.getElementById('est-url').value.trim();if(!name||!activeJob)return;if(!jobEstimates[activeJob.id])jobEstimates[activeJob.id]=[];jobEstimates[activeJob.id].push({id:'e'+Date.now(),name,url,date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})});scheduleSave();renderJobTab('estimates');}
+function deleteEst(id){if(!activeJob)return;jobEstimates[activeJob.id]=jobEstimates[activeJob.id].filter(e=>e.id!==id);scheduleSave();renderJobTab('estimates');}
+
+// ── EMPLOYEES ──
+function renderEmployees(){
+  const list=document.getElementById('emp-list');
+  if(employees.length===0){list.innerHTML='<div style="text-align:center;color:var(--text3);padding:40px 20px;font-size:14px"><i class="ti ti-users" style="font-size:40px;display:block;margin-bottom:12px"></i>No employees yet.<br>Tap Add to get started.</div>';return;}
+  list.innerHTML=employees.map(e=>`
+    <div class="emp-card">
+      <div class="emp-avatar" style="background:${avatarBg(e.name)};color:${avatarFg(e.name)}">${initials(e.name)}</div>
+      <div style="flex:1;min-width:0">
+        <div class="emp-name">${e.name}</div>
+        <div class="emp-role">${e.role||'No role'}${e.phone?' · '+e.phone:''}</div>
+      </div>
+      <span style="cursor:pointer;padding:4px" onclick="deleteEmployee(${e.id})"><i class="ti ti-trash" style="color:var(--red);font-size:18px"></i></span>
+    </div>`).join('');
+}
+function openAddEmpModal(){['emp-name','emp-role','emp-phone'].forEach(id=>document.getElementById(id).value='');document.getElementById('emp-modal').classList.add('open');}
+function addEmployee(){
+  const name=document.getElementById('emp-name').value.trim();
+  if(!name){alert('Name is required.');return;}
+  employees.push({id:empNextId++,name,role:document.getElementById('emp-role').value.trim(),phone:document.getElementById('emp-phone').value.trim()});
+  closeModal('emp-modal');
+  scheduleSave();
+  renderEmployees();
+  populateSelects();
+}
+function deleteEmployee(id){
+  if(!confirm('Remove this employee?'))return;
+  employees=employees.filter(e=>e.id!==id);
+  scheduleSave();
+  renderEmployees();
+  populateSelects();
+}
+
+// ── TIME CARDS ──
+function renderTimeCards(){
+  const c=document.getElementById('tc-content');
+  if(employees.length===0){c.innerHTML='<div style="text-align:center;color:var(--text3);padding:50px 20px;font-size:14px"><i class="ti ti-clock" style="font-size:40px;display:block;margin-bottom:12px"></i>Add employees first.</div>';return;}
+  let html=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><span style="font-size:18px;font-weight:700">Time Cards</span><button class="btn btn-primary" onclick="openClockModal()"><i class="ti ti-clock-plus"></i>Log Time</button></div>`;
+  employees.forEach(emp=>{
+    const entries=timeEntries.filter(e=>e.emp===emp.name);
+    const total=entries.reduce((s,e)=>{const h=calcHours(e.inTime,e.outTime);return s+(h?parseFloat(h):0);},0);
+    html+=`<div class="tc-employee">
+      <div class="tc-emp-header"><div><div class="tc-emp-name">${emp.name}</div><div class="tc-emp-hours">${emp.role||''} · ${total.toFixed(1)} hrs</div></div></div>
+      ${entries.length===0?'<div style="font-size:13px;color:var(--text3)">No entries yet.</div>':''}
+      ${entries.slice(-3).reverse().map(e=>`<div class="tc-entry">
+        <div><div style="color:var(--text2)">${e.date}</div><div style="font-size:11px;color:var(--text3)">${e.jobName||'No job'}</div></div>
+        <div style="text-align:right"><div style="font-weight:600">${fmtTime(e.inTime)} → ${e.outTime?fmtTime(e.outTime):'Active'}</div><div style="font-size:11px;color:var(--text3)">${e.outTime?(calcHours(e.inTime,e.outTime)||'0')+' hrs':'In progress'}</div></div>
+      </div>`).join('')}
+      ${entries.length>3?`<div style="font-size:11px;color:var(--text3);text-align:center;padding-top:6px">+${entries.length-3} more</div>`:''}
+      <div class="tc-total">Total: ${total.toFixed(1)} hrs</div>
+    </div>`;
+  });
+  c.innerHTML=html;
+}
+function openClockModal(){
+  document.getElementById('ck-date').value=new Date().toISOString().split('T')[0];
+  const now=new Date();
+  document.getElementById('ck-in').value=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('ck-out').value='';
+  document.getElementById('ck-notes').value='';
+  populateSelects();
+  document.getElementById('clock-modal').classList.add('open');
+}
+function submitClock(){
+  const emp=document.getElementById('ck-emp').value;
+  const date=document.getElementById('ck-date').value;
+  const inTime=document.getElementById('ck-in').value;
+  if(!emp||!date||!inTime){alert('Employee, date and time in are required.');return;}
+  timeEntries.push({id:tcNextId++,emp,date,inTime,outTime:document.getElementById('ck-out').value,jobName:document.getElementById('ck-job').value,notes:document.getElementById('ck-notes').value});
+  closeModal('clock-modal');
+  scheduleSave();
+  renderTimeCards();
+}
+
+// ── VIEWS ──
+function showView(v,el){
+  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('view-jobs').style.display=v==='jobs'?'block':'none';
+  document.getElementById('view-schedule').style.display=v==='schedule'?'block':'none';
+  document.getElementById('view-timecard').style.display=v==='timecard'?'block':'none';
+  document.getElementById('view-employees').style.display=v==='employees'?'block':'none';
+  document.getElementById('view-equipment').style.display=v==='equipment'?'block':'none';
+  document.getElementById('job-filters').style.display=v==='jobs'?'flex':'none';
+  if(v==='schedule')renderSchedule();
+  if(v==='timecard')renderTimeCards();
+  if(v==='employees')renderEmployees();
+  if(v==='equipment')renderEquipment();
+}
+
+// ── EQUIPMENT CHECKOUT ──
+function equipOut(type){return checkouts.filter(c=>!c.inDate&&c.type===type).reduce((s,c)=>s+(c.qty||0),0);}
+function equipAvail(type){const e=equipment.find(x=>x.type===type);return (e?e.total:0)-equipOut(type);}
+function renderEquipment(){
+  const el=document.getElementById('equip-content');
+  const active=checkouts.filter(c=>!c.inDate);
+  let totalOut=0,totalOwned=0;
+  equipment.forEach(e=>{totalOwned+=e.total||0;});
+  active.forEach(c=>{totalOut+=c.qty||0;});
+  let html=`<div class="page-title">Equipment <button class="btn btn-primary" onclick="openCheckout()"><i class="ti ti-arrow-right"></i>Check Out</button></div>`;
+  html+=`<div class="metrics" style="margin:0 0 14px">
+    <div class="metric"><div class="metric-val">${totalOwned}</div><div class="metric-label">Owned</div></div>
+    <div class="metric"><div class="metric-val val-blue">${totalOut}</div><div class="metric-label">Out</div></div>
+    <div class="metric"><div class="metric-val val-green">${totalOwned-totalOut}</div><div class="metric-label">Available</div></div>
+  </div>`;
+  // Inventory per type
+  html+=`<div class="ssec"><div class="ssec-title">Inventory</div>`;
+  equipment.forEach((e,i)=>{
+    const out=equipOut(e.type), avail=(e.total||0)-out;
+    html+=`<div style="display:flex;align-items:center;gap:10px;border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:10px 12px;margin-bottom:8px">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14px;font-weight:600">${escapeHtml(e.type)}</div>
+        <div style="font-size:11px;color:var(--text2)">${out} out · <span style="color:${avail>0?'var(--green)':'var(--red)'};font-weight:600">${avail} available</span></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px">
+        <span style="font-size:11px;color:var(--text3)">Own</span>
+        <input type="number" min="0" value="${e.total||0}" onchange="setEquipTotal(${i},this.value)" style="width:52px;font-size:14px;padding:5px 6px;border-radius:7px;border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);text-align:center;font-family:inherit">
+        <span style="font-size:16px;color:var(--text3);cursor:pointer;padding:3px" onclick="removeEquipType(${i})" title="Remove type"><i class="ti ti-x"></i></span>
+      </div>
+    </div>`;
+  });
+  html+=`<button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:2px" onclick="openAddEquipType()"><i class="ti ti-plus"></i>Add equipment type</button></div>`;
+  // Active checkouts grouped by job (per-job breakdown)
+  html+=`<div class="ssec"><div class="ssec-title">Out on Jobs <span style="color:var(--text3);font-weight:500">${active.length?'· '+active.length:''}</span></div>`;
+  if(!active.length){
+    html+=`<div style="color:var(--text3);font-size:13px;padding:8px 0 4px">Nothing checked out right now.</div>`;
+  }else{
+    const byJob={};active.forEach(c=>{(byJob[c.jobName||'—']=byJob[c.jobName||'—']||[]).push(c);});
+    Object.keys(byJob).sort().forEach(jn=>{
+      html+=`<div style="border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:11px 12px;margin-bottom:9px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:7px">${escapeHtml(jn)}</div>`;
+      byJob[jn].forEach(c=>{
+        html+=`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:0.5px solid var(--border)">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:600">${escapeHtml(c.type)}</div>
+            <div style="font-size:11px;color:var(--text3)">out ${c.out||'—'}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="font-size:15px;color:var(--text3);cursor:pointer;padding:2px 6px;border:0.5px solid var(--border2);border-radius:6px" onclick="adjustCheckout(${c.id},-1)">–</span>
+            <span style="font-size:14px;font-weight:700;min-width:20px;text-align:center">${c.qty}</span>
+            <span style="font-size:15px;color:var(--text3);cursor:pointer;padding:2px 6px;border:0.5px solid var(--border2);border-radius:6px" onclick="adjustCheckout(${c.id},1)">+</span>
+            <button class="btn btn-ghost" style="font-size:12px;padding:5px 9px;margin-left:2px" onclick="checkIn(${c.id})">Check in</button>
+          </div>
+        </div>`;
+      });
+      html+=`</div>`;
+    });
+  }
+  html+=`</div>`;
+  el.innerHTML=html;
+}
+function setEquipTotal(i,val){equipment[i].total=Math.max(0,parseInt(val)||0);scheduleSave();renderEquipment();}
+function removeEquipType(i){
+  const e=equipment[i];if(!e)return;
+  if(equipOut(e.type)>0){showToast(e.type+' still has units out');return;}
+  equipment.splice(i,1);scheduleSave();renderEquipment();
+}
+function openAddEquipType(){
+  document.getElementById('aet-name').value='';
+  document.getElementById('aet-total').value='1';
+  document.getElementById('add-equip-modal').classList.add('open');
+}
+function addEquipType(){
+  const name=document.getElementById('aet-name').value.trim();
+  if(!name)return;
+  if(equipment.some(e=>e.type.toLowerCase()===name.toLowerCase())){showToast('That type already exists');return;}
+  equipment.push({type:name,total:Math.max(0,parseInt(document.getElementById('aet-total').value)||0)});
+  closeModal('add-equip-modal');scheduleSave();renderEquipment();
+}
+function openCheckout(){
+  if(!equipment.length){showToast('Add an equipment type first');return;}
+  const typeSel=document.getElementById('co-type');
+  typeSel.innerHTML=equipment.map(e=>`<option value="${escapeHtml(e.type)}">${escapeHtml(e.type)} (${equipAvail(e.type)} available)</option>`).join('');
+  const jobs=getAllJobs().filter(j=>!j.closed);
+  document.getElementById('co-job').innerHTML=jobs.map(j=>`<option value="${j.id}">${escapeHtml(j.name)}</option>`).join('')||'<option value="">No open jobs</option>';
+  document.getElementById('co-qty').value='1';
+  document.getElementById('co-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('checkout-modal').classList.add('open');
+}
+function confirmCheckout(){
+  const type=document.getElementById('co-type').value;
+  const qty=Math.max(1,parseInt(document.getElementById('co-qty').value)||1);
+  const jobId=document.getElementById('co-job').value;
+  const job=getAllJobs().find(j=>String(j.id)===String(jobId));
+  const out=document.getElementById('co-date').value||new Date().toISOString().split('T')[0];
+  if(!type||!job){showToast('Pick equipment and a job');return;}
+  const avail=equipAvail(type);
+  if(qty>avail){showToast('Only '+avail+' '+type+' available');return;}
+  // Merge into an existing active line for same type+job+date, else new
+  const ex=checkouts.find(c=>!c.inDate&&c.type===type&&String(c.jobId)===String(job.id)&&c.out===out);
+  if(ex){ex.qty+=qty;}
+  else{checkouts.push({id:coNextId++,type,qty,jobId:job.id,jobName:job.name,out,inDate:''});}
+  closeModal('checkout-modal');scheduleSave();renderEquipment();
+  showToast(qty+' '+type+' → '+job.name);
+}
+function adjustCheckout(id,delta){
+  const c=checkouts.find(x=>x.id===id);if(!c||c.inDate)return;
+  if(delta>0){ if(equipAvail(c.type)<=0){showToast('None available');return;} c.qty++; }
+  else{ c.qty--; if(c.qty<=0){c.inDate=new Date().toISOString().split('T')[0];} }
+  scheduleSave();renderEquipment();
+}
+function checkIn(id){
+  const c=checkouts.find(x=>x.id===id);if(!c)return;
+  c.inDate=new Date().toISOString().split('T')[0];
+  scheduleSave();renderEquipment();
+  showToast(c.qty+' '+c.type+' checked in');
+}
+
+// ── SCHEDULE / CALENDAR ──
+const dotColor={water:'var(--blue)',fire:'var(--red)',mold:'var(--teal)',storm:'var(--amber)',other:'var(--text3)'};
+function toISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function addDaysISO(iso,n){const d=new Date((iso||toISO(TODAY))+'T00:00:00');d.setDate(d.getDate()+(parseInt(n)||0));return toISO(d);}
+
+// Tap a template category → create its full task sequence on this job's schedule
+function applyTemplate(cat){
+  if(!activeJob)return;
+  const steps=templates.filter(t=>t.category===cat);
+  if(!steps.length){showToast('No template steps for '+cat);return;}
+  let added=0;
+  steps.forEach(s=>{
+    const base=(s.anchor==='start'&&activeJob.start)?activeJob.start:toISO(TODAY);
+    const date=addDaysISO(base,s.offset);
+    schedItems.push({id:evNextId++,date,time:'',title:s.task,jobName:activeJob.name,notes:cat});
+    added++;
+  });
+  scheduleSave();
+  showToast('Added '+added+' task'+(added!==1?'s':'')+' to schedule ✓');
+  if(document.getElementById('view-schedule').style.display!=='none')renderSchedule();
+}
+function calShift(n){calM+=n;if(calM<0){calM=11;calY--;}if(calM>11){calM=0;calY++;}renderSchedule();}
+function calToday(){calY=TODAY.getFullYear();calM=TODAY.getMonth();calSel=toISO(TODAY);renderSchedule();}
+function calSelect(d){calSel=d;renderSchedule();}
+function schedEvents(){
+  const ev={};
+  getAllJobs().forEach(j=>{
+    if(j.start)(ev[j.start]=ev[j.start]||[]).push({j,kind:'start'});
+    if(j.closed&&j.closeDate)(ev[j.closeDate]=ev[j.closeDate]||[]).push({j,kind:'done'});
+  });
+  schedItems.forEach(e=>{(ev[e.date]=ev[e.date]||[]).push({item:e,kind:'event'});});
+  // Repair tasks that have a target date show on the calendar too
+  const jobById={};getAllJobs().forEach(j=>jobById[j.id]=j);
+  Object.entries(jobRepairs).forEach(([jid,arr])=>arr.forEach(t=>{
+    if(t.date){const jn=jobById[jid]?jobById[jid].name:'';(ev[t.date]=ev[t.date]||[]).push({item:{id:t.id,date:t.date,time:'',title:t.task,jobName:jn+(t.room?' · '+t.room:''),notes:'repair'},kind:'event'});}
+  }));
+  return ev;
+}
+function schedRow(e){
+  if(e.kind==='event'){
+    return`<div class="job-card" style="padding:11px 13px;margin-bottom:8px">
+      <div class="jrow">
+        <div class="jicon" style="width:34px;height:34px;font-size:17px;background:var(--bg2);color:var(--text2)"><i class="ti ti-calendar-event"></i></div>
+        <div class="jinfo">
+          <div class="jname">${e.item.title}</div>
+          <div class="jmeta">${e.item.time?fmtTime(e.item.time)+' · ':''}${e.item.jobName||''}${e.item.notes?' · '+e.item.notes:''}</div>
+        </div>
+        <span style="cursor:pointer;padding:6px" onclick="deleteSchedEvent(${e.item.id})"><i class="ti ti-trash" style="color:var(--red);font-size:17px"></i></span>
+      </div>
+    </div>`;
+  }
+  return`<div class="job-card" onclick="openJobSheet(${e.j.id})" style="padding:11px 13px;margin-bottom:8px">
+    <div class="jrow">
+      <div class="jicon ${typeCls[e.j.type]}" style="width:34px;height:34px;font-size:17px"><i class="ti ${typeIcon[e.j.type]}"></i></div>
+      <div class="jinfo">
+        <div class="jname">${e.j.name}</div>
+        <div class="jmeta">${e.j.crew?e.j.crew+' · ':''}${e.j.closed?'Closed':'Open'}${e.kind==='start'&&e.j.start&&!e.j.closed?' · Day '+daysOpen(e.j.start):''}</div>
+      </div>
+      <span class="pill ${e.kind==='done'?'pill-closed':'pill-open'}">${e.kind==='done'?'Completed':'Started'}</span>
+    </div>
+  </div>`;
+}
+function renderSchedule(){
+  if(!calSel)calSel=toISO(TODAY);
+  const ev=schedEvents();
+  const first=new Date(calY,calM,1);
+  const startDow=first.getDay();
+  const dim=new Date(calY,calM+1,0).getDate();
+  const dimPrev=new Date(calY,calM,0).getDate();
+  const todayISO=toISO(TODAY);
+  let cells='';
+  ['S','M','T','W','T','F','S'].forEach(d=>cells+=`<div class="cal-dow">${d}</div>`);
+  const total=Math.ceil((startDow+dim)/7)*7;
+  for(let i=0;i<total;i++){
+    const dayNum=i-startDow+1;
+    let d,other=false;
+    if(dayNum<1){d=new Date(calY,calM-1,dimPrev+dayNum);other=true;}
+    else if(dayNum>dim){d=new Date(calY,calM+1,dayNum-dim);other=true;}
+    else d=new Date(calY,calM,dayNum);
+    const iso=toISO(d);
+    const evs=ev[iso]||[];
+    const dots=evs.slice(0,3).map(e=>e.kind==='event'?`<span class="cal-dot ev"></span>`:`<span class="cal-dot" style="background:${iso===calSel?'#fff':(e.kind==='done'?'var(--green)':dotColor[e.j.type]||'var(--text3)')}"></span>`).join('');
+    cells+=`<div class="cal-day ${other?'other':''} ${iso===todayISO?'today':''} ${iso===calSel?'selected':''}" onclick="calSelect('${iso}')"><span>${d.getDate()}</span><span class="cal-dots">${dots}</span></div>`;
+  }
+  const sel=(ev[calSel]||[]);
+  // Month agenda: every event this month, in date order
+  const mPrefix=calY+'-'+String(calM+1).padStart(2,'0')+'-';
+  const monthEvs=Object.keys(ev).filter(d=>d.startsWith(mPrefix)).sort().flatMap(d=>ev[d].map(e=>({...e,date:d})));
+  document.getElementById('sched-content').innerHTML=`
+    <div class="cal-card">
+      <div class="cal-head">
+        <div class="cal-month">${first.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</div>
+        <div class="cal-nav">
+          <button class="cal-today-btn" onclick="calToday()">Today</button>
+          <button class="cal-nav-btn" onclick="calShift(-1)"><i class="ti ti-chevron-left"></i></button>
+          <button class="cal-nav-btn" onclick="calShift(1)"><i class="ti ti-chevron-right"></i></button>
+        </div>
+      </div>
+      <div class="cal-grid">${cells}</div>
+      <div class="cal-legend">
+        <span><span class="cal-dot" style="background:var(--blue)"></span>Water</span>
+        <span><span class="cal-dot" style="background:var(--red)"></span>Fire</span>
+        <span><span class="cal-dot" style="background:var(--teal)"></span>Mold</span>
+        <span><span class="cal-dot" style="background:var(--amber)"></span>Storm</span>
+        <span><span class="cal-dot" style="background:var(--green)"></span>Completed</span>
+        <span><span class="cal-dot ev"></span>Scheduled</span>
+      </div>
+    </div>
+    <div style="margin-bottom:14px">
+      <button class="btn btn-primary" onclick="openEventModal()" style="width:100%;justify-content:center;padding:11px"><i class="ti ti-calendar-plus"></i>Schedule Something</button>
+    </div>
+    <div class="ssec-title" style="padding:0 2px">${fmtDate(calSel)}</div>
+    ${sel.length?sel.slice().sort((a,b)=>((a.item&&a.item.time)||'')<((b.item&&b.item.time)||'')?-1:1).map(schedRow).join(''):'<div style="text-align:center;color:var(--text3);font-size:13px;padding:16px 0 24px">Nothing scheduled this day.</div>'}
+    <div class="ssec-title" style="padding:12px 2px 0">This Month</div>
+    ${monthEvs.length?monthEvs.map(e=>`<div onclick="calSelect('${e.date}')" style="display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:0.5px solid var(--border);cursor:pointer">
+      <span style="font-size:12px;font-weight:700;color:var(--text2);width:46px;flex-shrink:0">${new Date(e.date+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>
+      <span class="cal-dot ${e.kind==='event'?'ev':''}" style="${e.kind==='event'?'':'background:'+(e.kind==='done'?'var(--green)':dotColor[e.j.type])};flex-shrink:0"></span>
+      <span style="flex:1;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.kind==='event'?e.item.title+(e.item.jobName?' — '+e.item.jobName:''):e.j.name}</span>
+      <span style="font-size:11px;color:var(--text3);flex-shrink:0">${e.kind==='event'?(e.item.time?fmtTime(e.item.time):'Scheduled'):(e.kind==='done'?'Completed':'Started')}</span>
+    </div>`).join(''):'<div style="text-align:center;color:var(--text3);font-size:13px;padding:16px 0">No job activity this month.</div>'}`;
+}
+
+// ── SCHEDULED ITEMS ──
+function openEventModal(){
+  document.getElementById('ev-title').value='';
+  document.getElementById('ev-date').value=calSel||toISO(TODAY);
+  document.getElementById('ev-time').value='';
+  document.getElementById('ev-notes').value='';
+  const sel=document.getElementById('ev-job');
+  sel.innerHTML='<option value="">— No specific job —</option>';
+  getAllJobs().filter(j=>!j.closed).forEach(j=>{const o=document.createElement('option');o.value=j.name;o.textContent=j.name;sel.appendChild(o);});
+  document.getElementById('event-modal').classList.add('open');
+}
+function addSchedEvent(){
+  const title=document.getElementById('ev-title').value.trim();
+  const date=document.getElementById('ev-date').value;
+  if(!title||!date){alert('What and date are required.');return;}
+  schedItems.push({id:evNextId++,date,time:document.getElementById('ev-time').value,title,jobName:document.getElementById('ev-job').value,notes:document.getElementById('ev-notes').value.trim()});
+  closeModal('event-modal');
+  calSel=date;
+  const d=new Date(date+'T00:00:00');calY=d.getFullYear();calM=d.getMonth();
+  renderSchedule();
+  saveNow();
+}
+function deleteSchedEvent(id){
+  if(!confirm('Remove this scheduled item?'))return;
+  schedItems=schedItems.filter(e=>e.id!==id);
+  renderSchedule();
+  saveNow();
+}
+
+// ── NEW JOB ──
+function openNewModal(){
+  document.getElementById('nj-date').value=new Date().toISOString().split('T')[0];
+  ['nj-name','nj-notes','nj-ins','nj-phone','nj-email','nj-address','nj-agent','nj-adjuster','nj-claim','nj-deductible'].forEach(id=>document.getElementById(id).value='');
+  populateSelects();
+  document.getElementById('new-modal').classList.add('open');
+}
+async function addJob(){
+  const name=document.getElementById('nj-name').value.trim();
+  const date=document.getElementById('nj-date').value;
+  if(!name||!date){alert('Name and start date are required.');return;}
+  const type=document.getElementById('nj-type').value;
+  const crew=document.getElementById('nj-crew').value;
+  const ins=document.getElementById('nj-ins').value.trim();
+  const notes=document.getElementById('nj-notes').value.trim();
+  const contact={
+    name,
+    phone:document.getElementById('nj-phone').value.trim(),
+    email:document.getElementById('nj-email').value.trim(),
+    address:document.getElementById('nj-address').value.trim(),
+    agent:document.getElementById('nj-agent').value.trim(),
+    adjuster:document.getElementById('nj-adjuster').value.trim(),
+    claim:document.getElementById('nj-claim').value.trim(),
+    deductible:document.getElementById('nj-deductible').value.trim(),
+    mailing:''
+  };
+  closeModal('new-modal');
+  showToast('Adding to Job Cost Sheet…');
+  try{
+    const out=await apiPostJson({action:'addJob',name,start:date});
+    if(!out||!out.ok)throw new Error((out&&out.error)||'addJob failed');
+    showToast('Added to Job Cost Sheet ✓');
+    // Reload so the new sheet row gets its real (positional) id, then attach the details to THAT job
+    await refreshData(true);
+    const nj=sheetJobs.find(j=>(j.name||'').toLowerCase()===name.toLowerCase() && (j.start||'')===date)
+          || sheetJobs.find(j=>(j.name||'').toLowerCase()===name.toLowerCase());
+    if(nj){
+      jobMeta[nj.id]={type,crew,ins};
+      jobTypes[nj.id]=type;
+      try{localStorage.setItem('archer_jobTypes',JSON.stringify(jobTypes));}catch(e){}
+      if(notes)jobNotes[nj.id]=notes;
+      jobContacts[nj.id]=contact;           // contact entered in New Job now lands on the job's Contact tab
+      if(out.folderUrl)jobFolders[nj.name]=out.folderUrl;
+      await saveAll();
+    }
+  }catch(e){
+    // Offline / script error — keep the job locally so nothing is lost
+    const id=nextId++;
+    localJobs.unshift({id,name,type,crew,q:'',start:date,closed:false,closeDate:'',ins,fromSheet:false});
+    if(notes)jobNotes[id]=notes;
+    jobContacts[id]=contact;
+    scheduleSave();
+    alert('Could not reach the Job Cost Sheet, so this job was saved in the app only. Check your connection — it will need to be added to the cost sheet manually.');
+  }
+  currentFilter='open';
+  document.querySelectorAll('.filter-btn').forEach((b,i)=>b.classList.toggle('active',i===0));
+  renderJobs();
+  populateSelects();
+  if(document.getElementById('view-schedule').style.display!=='none')renderSchedule();
+}
+
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+// Load job type overrides from localStorage
+try{jobTypes=JSON.parse(localStorage.getItem('archer_jobTypes'))||{};}catch(e){jobTypes={};}
+
+// Best-effort save if the app is closed with unsaved changes
+window.addEventListener('beforeunload',()=>{
+  if(dirty){try{navigator.sendBeacon(SCRIPT_URL,new Blob([JSON.stringify({action:'saveAll',sheets:buildSaveSheets()})],{type:'text/plain'}));}catch(e){}}
+});
+
+// Register service worker (offline support + installable app)
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+}
+
+// INSTANT LOAD: paint last-known data from cache immediately, then update in the background
+if(loadCache()){
+  try{const c=JSON.parse(localStorage.getItem('archer_cache'));if(c&&c.ts)lastSync=new Date(c.ts);}catch(e){}
+  renderJobs();
+  populateSelects();
+  document.getElementById('sync-bar').innerHTML='<i class="ti ti-refresh" style="font-size:13px"></i> Showing saved data · tap Refresh to load the latest <span style="color:var(--text3)">· v'+APP_VERSION+'</span>';
+}
+// MANUAL MODE: load once on open. After that, nothing reloads on its own —
+// you Save to push changes, and tap Refresh to pull the latest. Nothing is ever auto-overwritten.
+refreshData();
+// Tap the status bar / badge to pull the latest from the sheet (warns if you have unsaved changes)
+function manualRefresh(){
+  if(dirty && !confirm('You have unsaved changes. Reload from the sheet and discard them?'))return;
+  refreshData(true);
+}
+document.getElementById('sync-badge').style.cursor='pointer';
+document.getElementById('sync-badge').addEventListener('click',manualRefresh);
+document.getElementById('sync-bar').style.cursor='pointer';
+document.getElementById('sync-bar').addEventListener('click',manualRefresh);
+
+// Pull the latest job list when the app is reopened/brought to the foreground — READ ONLY.
+// Saving stays manual, and refreshData() bails out when there are unsaved changes, so this
+// never overwrites anything you're working on. It just makes jobs added in the cost sheet show up.
+let lastFocusPull=Date.now();
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible' && !dirty && Date.now()-lastFocusPull>5000){
+    lastFocusPull=Date.now();
+    refreshData();
+  }
+});
+</script>
+</body>
+</html>
