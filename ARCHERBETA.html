@@ -425,6 +425,8 @@ const TODAY  = new Date(); TODAY.setHours(0,0,0,0);
 const typeIcon  = {water:'ti-droplet',fire:'ti-flame',mold:'ti-leaf',storm:'ti-cloud-storm',other:'ti-tool'};
 const typeCls   = {water:'i-water',fire:'i-fire',mold:'i-mold',storm:'i-storm',other:'i-other'};
 const typeLabel = {water:'Water Damage',fire:'Fire Damage',mold:'Mold Remediation',storm:'Storm Damage',other:'Other'};
+const APP_VERSION = '2026-12-18';
+try{console.log('ARCHER build',APP_VERSION);}catch(e){}
 
 // ── STATE ──
 let sheetJobs=[], localJobs=[], currentFilter='open', activeJob=null;
@@ -799,7 +801,13 @@ function setFilter(f,btn){currentFilter=f;document.querySelectorAll('.filter-btn
 
 function openJobSheet(id){
   activeJob=getAllJobs().find(j=>j.id===id);
-  if(!activeJob)return;
+  if(!activeJob){
+    // The card is from a stale list (the sheet changed under it). Pull fresh and let them tap again,
+    // but never discard unsaved edits.
+    showToast(dirty?'Save, then tap Refresh to update jobs':'Updating jobs…');
+    if(!dirty)refreshData(true);
+    return;
+  }
   document.getElementById('sheet-title').innerHTML=(isAsbestos(activeJob)?'<i class="ti ti-biohazard" style="color:var(--amber);font-size:17px;vertical-align:-2px;margin-right:4px" title="Asbestos"></i>':'')+escapeHtml(activeJob.name);
   document.getElementById('sheet-sub').textContent=typeLabel[activeJob.type]+(activeJob.q?' · '+activeJob.q:'');
   document.querySelectorAll('.job-tab').forEach((t,i)=>t.classList.toggle('active',i===0));
@@ -1745,7 +1753,7 @@ if(loadCache()){
   try{const c=JSON.parse(localStorage.getItem('archer_cache'));if(c&&c.ts)lastSync=new Date(c.ts);}catch(e){}
   renderJobs();
   populateSelects();
-  document.getElementById('sync-bar').innerHTML='<i class="ti ti-refresh" style="font-size:13px"></i> Showing saved data · tap Refresh to load the latest';
+  document.getElementById('sync-bar').innerHTML='<i class="ti ti-refresh" style="font-size:13px"></i> Showing saved data · tap Refresh to load the latest <span style="color:var(--text3)">· v'+APP_VERSION+'</span>';
 }
 // MANUAL MODE: load once on open. After that, nothing reloads on its own —
 // you Save to push changes, and tap Refresh to pull the latest. Nothing is ever auto-overwritten.
