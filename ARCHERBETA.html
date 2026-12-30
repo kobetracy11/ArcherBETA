@@ -425,7 +425,7 @@ const TODAY  = new Date(); TODAY.setHours(0,0,0,0);
 const typeIcon  = {water:'ti-droplet',fire:'ti-flame',mold:'ti-leaf',storm:'ti-cloud-storm',other:'ti-tool'};
 const typeCls   = {water:'i-water',fire:'i-fire',mold:'i-mold',storm:'i-storm',other:'i-other'};
 const typeLabel = {water:'Water Damage',fire:'Fire Damage',mold:'Mold Remediation',storm:'Storm Damage',other:'Other'};
-const APP_VERSION = '2026-12-18';
+const APP_VERSION = '2026-12-30';
 try{console.log('ARCHER build',APP_VERSION);}catch(e){}
 
 // ── STATE ──
@@ -525,11 +525,16 @@ function mergeChecklistsIntoTasks(){
   jobChecklists={};
 }
 
+// True while the user is typing into a field — a refresh now would wipe what they're entering
+function isEditing(){
+  const el=document.activeElement;
+  return !!(el && (el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT'||el.isContentEditable));
+}
 async function refreshData(force){
-  // Never let a background sync overwrite changes that haven't been saved yet
-  if(dirty && !force){
+  // Never let a background sync overwrite unsaved changes OR interrupt active typing
+  if((dirty || isEditing()) && !force){
     setSyncBadge('live');
-    document.getElementById('sync-bar').innerHTML='<i class="ti ti-device-floppy" style="font-size:13px;color:var(--blue)"></i> Unsaved changes — tap Save';
+    document.getElementById('sync-bar').innerHTML='<i class="ti ti-device-floppy" style="font-size:13px;color:var(--blue)"></i> '+(isEditing()?'Editing… changes stay until you Save':'Unsaved changes — tap Save');
     return;
   }
   // Keep whatever is already on screen; just show a quiet background-updating note
@@ -1773,7 +1778,7 @@ document.getElementById('sync-bar').addEventListener('click',manualRefresh);
 // never overwrites anything you're working on. It just makes jobs added in the cost sheet show up.
 let lastFocusPull=Date.now();
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible' && !dirty && Date.now()-lastFocusPull>5000){
+  if(document.visibilityState==='visible' && !dirty && !isEditing() && Date.now()-lastFocusPull>5000){
     lastFocusPull=Date.now();
     refreshData();
   }
