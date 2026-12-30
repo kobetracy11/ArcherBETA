@@ -425,7 +425,7 @@ const TODAY  = new Date(); TODAY.setHours(0,0,0,0);
 const typeIcon  = {water:'ti-droplet',fire:'ti-flame',mold:'ti-leaf',storm:'ti-cloud-storm',other:'ti-tool'};
 const typeCls   = {water:'i-water',fire:'i-fire',mold:'i-mold',storm:'i-storm',other:'i-other'};
 const typeLabel = {water:'Water Damage',fire:'Fire Damage',mold:'Mold Remediation',storm:'Storm Damage',other:'Other'};
-const APP_VERSION = '2026-12-30b';
+const APP_VERSION = '2026-12-30c';
 try{console.log('ARCHER build',APP_VERSION);}catch(e){}
 
 // ── STATE ──
@@ -1523,8 +1523,15 @@ function openCheckout(){
   if(!equipment.length){showToast('Add an equipment type first');return;}
   const typeSel=document.getElementById('co-type');
   typeSel.innerHTML=equipment.map(e=>`<option value="${escapeHtml(e.type)}">${escapeHtml(e.type)} (${equipAvail(e.type)} available)</option>`).join('');
-  const jobs=getAllJobs().filter(j=>!j.closed);
-  document.getElementById('co-job').innerHTML=jobs.map(j=>`<option value="${j.id}">${escapeHtml(j.name)}</option>`).join('')||'<option value="">No open jobs</option>';
+  const all=getAllJobs();
+  const open=all.filter(j=>!j.closed), closed=all.filter(j=>j.closed);
+  let opts=open.map(j=>`<option value="${j.id}">${escapeHtml(j.name)}</option>`).join('');
+  if(closed.length){
+    opts+=`<optgroup label="──────── Closed jobs ────────">`
+        + closed.map(j=>`<option value="${j.id}">${escapeHtml(j.name)}</option>`).join('')
+        + `</optgroup>`;
+  }
+  document.getElementById('co-job').innerHTML=opts||'<option value="">No jobs</option>';
   document.getElementById('co-qty').value='1';
   document.getElementById('co-date').value=new Date().toISOString().split('T')[0];
   document.getElementById('checkout-modal').classList.add('open');
