@@ -425,7 +425,7 @@ const TODAY  = new Date(); TODAY.setHours(0,0,0,0);
 const typeIcon  = {water:'ti-droplet',fire:'ti-flame',mold:'ti-leaf',storm:'ti-cloud-storm',other:'ti-tool'};
 const typeCls   = {water:'i-water',fire:'i-fire',mold:'i-mold',storm:'i-storm',other:'i-other'};
 const typeLabel = {water:'Water Damage',fire:'Fire Damage',mold:'Mold Remediation',storm:'Storm Damage',other:'Other'};
-const APP_VERSION = '2026-12-30';
+const APP_VERSION = '2026-12-30b';
 try{console.log('ARCHER build',APP_VERSION);}catch(e){}
 
 // ── STATE ──
@@ -1411,6 +1411,15 @@ function showView(v,el){
 // ── EQUIPMENT CHECKOUT ──
 function equipOut(type){return checkouts.filter(c=>!c.inDate&&c.type===type).reduce((s,c)=>s+(c.qty||0),0);}
 function equipAvail(type){const e=equipment.find(x=>x.type===type);return (e?e.total:0)-equipOut(type);}
+// Gear still checked out to jobs that are now CLOSED — needs to be picked up
+function equipPickups(){
+  const byName={}; getAllJobs().forEach(j=>{byName[(j.name||'').toLowerCase().trim()]=j;});
+  return checkouts.filter(c=>{
+    if(c.inDate)return false;                       // already returned
+    const j=byName[(c.jobName||'').toLowerCase().trim()];
+    return j && j.closed;                           // its job is closed
+  });
+}
 function renderEquipment(){
   const el=document.getElementById('equip-content');
   const active=checkouts.filter(c=>!c.inDate);
@@ -1423,6 +1432,29 @@ function renderEquipment(){
     <div class="metric"><div class="metric-val val-blue">${totalOut}</div><div class="metric-label">Out</div></div>
     <div class="metric"><div class="metric-val val-green">${totalOwned-totalOut}</div><div class="metric-label">Available</div></div>
   </div>`;
+  // URGENT PICKUP — gear still out on closed jobs
+  const pickups=equipPickups();
+  if(pickups.length){
+    html+=`<div style="border:1px solid var(--red);background:var(--red-bg);border-radius:var(--radius-lg);padding:12px 13px;margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <i class="ti ti-alert-triangle-filled" style="font-size:18px;color:var(--red)"></i>
+        <div style="font-size:14px;font-weight:700;color:var(--red)">Urgent Pickup · ${pickups.length}</div>
+      </div>
+      <div style="font-size:11px;color:var(--red);margin-bottom:9px;opacity:.85">Equipment still out on jobs that are already closed — go grab it.</div>`;
+    const byJob={};pickups.forEach(c=>{(byJob[c.jobName||'—']=byJob[c.jobName||'—']||[]).push(c);});
+    Object.keys(byJob).sort().forEach(jn=>{
+      html+=`<div style="background:var(--bg);border-radius:10px;padding:9px 11px;margin-bottom:7px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:5px">${escapeHtml(jn)} <span style="font-size:10px;font-weight:600;color:var(--red);background:var(--red-bg);padding:1px 6px;border-radius:4px;vertical-align:1px">CLOSED</span></div>`;
+      byJob[jn].forEach(c=>{
+        html+=`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-top:0.5px solid var(--border)">
+          <div style="flex:1;min-width:0"><span style="font-size:13px;font-weight:600">${c.qty}× ${escapeHtml(c.type)}</span><span style="font-size:11px;color:var(--text3)"> · out ${c.out||'—'}</span></div>
+          <button class="btn" style="font-size:12px;padding:5px 11px" onclick="checkIn(${c.id})"><i class="ti ti-check"></i>Picked up</button>
+        </div>`;
+      });
+      html+=`</div>`;
+    });
+    html+=`</div>`;
+  }
   // Inventory per type
   html+=`<div class="ssec"><div class="ssec-title">Inventory</div>`;
   equipment.forEach((e,i)=>{
